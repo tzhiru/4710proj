@@ -117,12 +117,15 @@ public:
 	void mouseCallback(GLFWwindow *window, int button, int action, int mods)
 	{
 		double posX, posY;
-
 		if (action == GLFW_PRESS)
 		{
-			 glfwGetCursorPos(window, &posX, &posY);
-			 cout << "Pos X " << posX <<  " Pos Y " << posY << endl;
+			glfwGetCursorPos(window, &posX, &posY);
+			cout << "Mouse click: Pos X " << posX <<  " Pos Y " << posY << endl;
 		}
+	}
+	
+	void cursorPositionCallback(GLFWwindow *window, double posX, double posY){
+		cout << "Pos X " << posX <<  " Pos Y " << posY << endl;
 	}
 
 	void resizeCallback(GLFWwindow *window, int width, int height)
@@ -573,11 +576,11 @@ public:
 		glUniform3f(prog->getUniform("lightPos"), 2.0f+lightTrans, 2.0f+lightY, 2.0f);
 		glUniform3f(prog->getUniform("lightColor"), 1.0f, 1.0f, 1.0f);
 		
-		drawCommTower(Model, prog);
-		drawTower(Model, prog);
-		drawTrees(Model, prog, false);
-		drawBunnies(Model, prog, false);
-		drawSign(Model, prog);
+		// drawCommTower(Model, prog);
+		// drawTower(Model, prog);
+		// drawTrees(Model, prog, false);
+		// drawBunnies(Model, prog, false);
+		// drawSign(Model, prog);
 
 		prog->unbind();
 		
@@ -586,8 +589,8 @@ public:
 		glUniformMatrix4fv(shadow->getUniform("P"), 1, GL_FALSE, value_ptr(Projection->topMatrix()));
 		glUniformMatrix4fv(shadow->getUniform("V"), 1, GL_FALSE, value_ptr(View->topMatrix()));
 		
-		drawTrees(Model, shadow, true);
-		drawBunnies(Model, shadow, true);
+		// drawTrees(Model, shadow, true);
+		// drawBunnies(Model, shadow, true);
 
 		shadow->unbind();
 		

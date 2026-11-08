@@ -72,6 +72,8 @@ bool WindowManager::init(int const width, int const height)
 	glfwSetKeyCallback(windowHandle, key_callback);
 	glfwSetMouseButtonCallback(windowHandle, mouse_callback);
 	glfwSetFramebufferSizeCallback(windowHandle, resize_callback);
+	glfwSetCursorPosCallback(windowHandle, cursor_pos_callback);
+	glfwSetInputMode(windowHandle, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
 
 	return true;
 }
@@ -113,5 +115,13 @@ void WindowManager::resize_callback(GLFWwindow * window, int in_width, int in_he
 	if (instance && instance->callbacks)
 	{
 		instance->callbacks->resizeCallback(window, in_width, in_height);
+	}
+}
+
+void WindowManager::cursor_pos_callback(GLFWwindow * window, double posX, double posY)
+{
+	if (instance && instance->callbacks)
+	{
+		instance->callbacks->cursorPositionCallback(window, posX, posY);
 	}
 }
