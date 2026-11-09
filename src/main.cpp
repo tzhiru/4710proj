@@ -60,12 +60,23 @@ public:
 	//camera
 	float gCamH = 0;
 	vec3 eye = vec3(0.0f, 0.0f, 3.0f); // position
-	vec3 center = vec3(0.0f, 0.0f, -1.0f); // "target"
+	vec3 center = vec3(0.0f, 0.0f, -1.0f); // "target" / front
 	vec3 up = vec3(0.0f, 1.0f, 0.0f); // right axis
 	
+	float cam_pitch = 0.0f;
+	float cam_yaw = -90.0f;
+	bool first_pos = true;
+	
+	float cam_speed_factor = 3.0f;
+	float cam_sens = 0.1f;
+		
+	// cursor 
+	float lastX = 0;
+	float lastY = 0;
+	
 	// time keeping
-	float delta = 0.0f;
-	float last = 0.0f;
+	float time_delta = 0.0f;
+	float time_last = 0.0f;
 	
 	//animation data
 	float lightTrans = 0;
@@ -77,10 +88,18 @@ public:
 	
 	// material toggle
 	bool m_toggle = false;
+	
+	vec3 calc_cam_direction(float pitch, float yaw){
+		vec3 cam_dir;
+		cam_dir.x = (cos(radians(yaw)) * cos(radians(pitch)));
+		cam_dir.y = sin(radians(pitch));
+		cam_dir.z = sin(radians(yaw)) * cos(radians(pitch));
+		return cam_dir;
+	}
 
 	void keyCallback(GLFWwindow *window, int key, int scancode, int action, int mods)
 	{
-		float camSpeed = 3.0f * delta;
+		float camSpeed = cam_speed_factor * time_delta;
 		if (key == GLFW_KEY_ESCAPE && action == GLFW_PRESS)
 		{
 			glfwSetWindowShouldClose(window, GL_TRUE);
@@ -125,7 +144,30 @@ public:
 	}
 	
 	void cursorPositionCallback(GLFWwindow *window, double posX, double posY){
-		cout << "Pos X " << posX <<  " Pos Y " << posY << endl;
+		if(first_pos){
+			lastX = posX;
+			lastY = posY;
+			first_pos = false;
+		}
+		
+		float off_x = posX - lastX;
+		float off_y = posY - lastY;
+		lastX = posX;
+		lastY = posY;
+		
+		off_x *= cam_sens;
+		off_y *= cam_sens;
+		
+		cam_yaw += off_x;
+		cam_pitch += off_y;
+		
+		if(cam_pitch > 79.5f){ cam_pitch = 79.5f; }
+		if(cam_pitch < -79.5f){ cam_pitch = -79.5f; }
+		
+		vec3 dir = calc_cam_direction(cam_pitch, cam_yaw);
+		center = normalize(dir);
+		
+		//cout << "Pos X " << posX <<  " Pos Y " << posY << endl;
 	}
 
 	void resizeCallback(GLFWwindow *window, int width, int height)
@@ -616,8 +658,8 @@ public:
 		View->popMatrix();
 		
 		float current = glfwGetTime();
-		delta = current - last;
-		last = current;
+		time_delta = current - time_last;
+		time_last = current;
 
 	}
 };
