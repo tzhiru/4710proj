@@ -13,6 +13,8 @@
 #include "MatrixStack.h"
 #include "WindowManager.h"
 #include "Texture.h"
+#include "Mesh.h"
+#include "Material.h"
 
 #define TINYOBJLOADER_IMPLEMENTATION
 #include <tiny_obj_loader/tiny_obj_loader.h>
@@ -21,8 +23,6 @@
 #include <glm/gtc/type_ptr.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 
-#define MIN(a, b) ((a) < (b) ? (a) : (b)) 
-#define MAX(a, b) ((a) > (b) ? (a) : (b)) 
 #define PI 3.14159265358979323846
 
 using namespace std;
@@ -40,9 +40,9 @@ public:
 
 	//our geometry
 	shared_ptr<Shape> theBunny;
-	vector<shared_ptr<Shape>> comm, tower, tree, sign;
+	vector<shared_ptr<Shape>> comm, tower, tree, sign, sphere;
 
-	vec3 commMin, commMax, towerMin, towerMax, treeMin, treeMax, signMin, signMax;
+	vec3 commMin, commMax, towerMin, towerMax, treeMin, treeMax, signMin, signMax, sphMin, sphMax;
 
 	//global data for ground plane - direct load constant defined CPU data to GPU (not obj)
 	GLuint GrndBuffObj, GrndNorBuffObj, GrndTexBuffObj, GIndxBuffObj;
@@ -169,6 +169,10 @@ public:
 		
 		//cout << "Pos X " << posX <<  " Pos Y " << posY << endl;
 	}
+	
+	//void scrollCallback(GLFWwindow* window, double deltaX, double deltaY) {
+		//code for pitch and yaw variable updates
+	//}
 
 	void resizeCallback(GLFWwindow *window, int width, int height)
 	{
@@ -265,37 +269,12 @@ public:
 		meshLoader(resourceDirectory, tower, "/tower.obj", towerMin, towerMax);
 		meshLoader(resourceDirectory, tree, "/maple.obj", treeMin, treeMax);
 		meshLoader(resourceDirectory, sign, "/stop.obj", signMin, signMax);
+		meshLoader(resourceDirectory, sphere, "/sphereWTex.obj", sphMin, sphMax);
 		
 		//code to load in the ground plane (CPU defined data passed to GPU)
 		initGround();
 	}
 	
-	void meshLoader(const std::string& resourceDirectory, vector<shared_ptr<Shape>>& mesh, string mFile, vec3& mMin, vec3& mMax){
-		vector<tinyobj::shape_t> TOshapes;
-		vector<tinyobj::material_t> objMaterials;
-		string errStr;
-		bool rc = tinyobj::LoadObj(TOshapes, objMaterials, errStr, (resourceDirectory + mFile).c_str());
-		if (!rc) {
-			cerr << errStr << endl;
-		} else {
-			for (tinyobj::shape_t shapes : TOshapes){
-				auto shape = make_shared<Shape>();
-				shape->createShape(shapes);
-				shape->measure();
-				shape->init();
-				
-				mMin.x = MIN(mMin.x, shape->min.x);
-				mMax.x = MAX(mMax.x, shape->max.x);
-				mMin.y = MIN(mMin.y, shape->min.y);
-				mMax.y = MAX(mMax.y, shape->max.y);
-				mMin.z = MIN(mMin.z, shape->min.z);
-				mMax.z = MAX(mMax.z, shape->max.z);
-				
-				mesh.push_back(shape);
-			}
-		}
-	}
-
 	//directly pass quad for the ground to the GPU
 	void initGround() {
 
@@ -379,55 +358,6 @@ public:
   		curS->unbind();
      }
 
-     //helper function to pass material data to the GPU
-	void SetMaterial(shared_ptr<Program> curS, int i) {
-
-    	switch (i) {
-    		case 0: // pink plasticky
-    			glUniform3f(curS->getUniform("MatAmb"), 0.096f, 0.046f, 0.095f);
-				glUniform3f(curS->getUniform("MatDif"), 0.96f, 0.46f, 0.95f);
-    			glUniform3f(curS->getUniform("MatSpec"), 0.45f, 0.23f, 0.45f);
-    			glUniform1f(curS->getUniform("MatShine"), 120.0f);
-    		break;
-    		case 1: // chrome
-    			glUniform3f(curS->getUniform("MatAmb"), 0.25f, 0.25f, 0.25f);
-    			glUniform3f(curS->getUniform("MatDif"), 0.4f, 0.4f, 0.4f);
-    			glUniform3f(curS->getUniform("MatSpec"), 0.774597f, 0.774597f, 0.774597f);
-    			glUniform1f(curS->getUniform("MatShine"), 76.8f);
-    		break;
-    		case 2: // polished copper
-    			glUniform3f(curS->getUniform("MatAmb"), 0.2295f, 0.08825f, 0.0275f);
-    			glUniform3f(curS->getUniform("MatDif"), 0.5508f, 0.2118f, 0.066f);
-    			glUniform3f(curS->getUniform("MatSpec"), 0.580594f, 0.223257f, 0.0695701f);
-    			glUniform1f(curS->getUniform("MatShine"), 51.2f);
-    		break;
-			case 3: // jade
-    			glUniform3f(curS->getUniform("MatAmb"), 0.135f, 0.2225f, 0.1575f);
-    			glUniform3f(curS->getUniform("MatDif"), 0.54f, 0.89f, 0.63f);
-    			glUniform3f(curS->getUniform("MatSpec"), 0.316228f, 0.316228f, 0.316228f);
-    			glUniform1f(curS->getUniform("MatShine"), 12.8f);
-    		break;
-			case 4: // emerald
-    			glUniform3f(curS->getUniform("MatAmb"), 0.0215f, 0.1745f, 0.0215f);
-    			glUniform3f(curS->getUniform("MatDif"), 0.07568f, 0.61424f, 0.07568f);
-    			glUniform3f(curS->getUniform("MatSpec"), 0.633f, 0.727811f, 0.633f);
-    			glUniform1f(curS->getUniform("MatShine"), 76.8f);
-    		break;
-			case 5: // brick
-    			glUniform3f(curS->getUniform("MatAmb"), 0.2f, 0.055f, 0.02f);
-    			glUniform3f(curS->getUniform("MatDif"), 0.6f, 0.2f, 0.1f);
-    			glUniform3f(curS->getUniform("MatSpec"), 0.05f, 0.05f, 0.05f);
-    			glUniform1f(curS->getUniform("MatShine"), 10.0f);
-    		break;
-			case 6: // silver
-    			glUniform3f(curS->getUniform("MatAmb"), 0.19225f, 0.19225f, 0.19225f);
-    			glUniform3f(curS->getUniform("MatDif"), 0.50754f, 0.50754f, 0.50754f);
-    			glUniform3f(curS->getUniform("MatSpec"), 0.508273f, 0.508273f, 0.508273f);
-    			glUniform1f(curS->getUniform("MatShine"), 51.2f);
-    		break;
-  		}
-	}
-
 	/* helper function to set model trasnforms */
   	void SetModel(vec3 trans, float rotY, float rotX, float sc, shared_ptr<Program> curS) {
   		mat4 Trans = glm::translate( glm::mat4(1.0f), trans);
@@ -441,18 +371,6 @@ public:
 	void setModel(std::shared_ptr<Program> prog, std::shared_ptr<MatrixStack>M) {
 		glUniformMatrix4fv(prog->getUniform("M"), 1, GL_FALSE, value_ptr(M->topMatrix()));
    	}
-	
-	vec3 findCenter(vec3 min, vec3 max){
-		vec3 result;
-		result.x = (max.x + min.x) / 2;
-		result.y = (max.y + min.y) / 2;
-		result.z = (max.z + min.z) / 2;
-		return result;
-	}
-	
-	float maxExtent(vec3 min, vec3 max){
-		return MAX((max.z - min.z), MAX((max.y - min.y), (max.x - min.x)));
-	}
 	
 	void drawBunnies(shared_ptr<MatrixStack> Model, shared_ptr<Program> prog, bool shadow){
 		int material = m_toggle ? 4 : 3;
@@ -601,10 +519,6 @@ public:
 		Projection->pushMatrix();
 		Projection->perspective(45.0f, aspect, 0.01f, 100.0f);
 		
-		// vec3 camDir = normalize(eye - center);
-		// vec3 camRight = normalize(cross(up, camDir));
-		// vec3 camUp = cross(camDir, camRight);
-		
 		mat4 viewer = lookAt(eye, center + eye, up);
 		
 		View->pushMatrix();
@@ -618,11 +532,11 @@ public:
 		glUniform3f(prog->getUniform("lightPos"), 2.0f+lightTrans, 2.0f+lightY, 2.0f);
 		glUniform3f(prog->getUniform("lightColor"), 1.0f, 1.0f, 1.0f);
 		
-		// drawCommTower(Model, prog);
-		// drawTower(Model, prog);
-		// drawTrees(Model, prog, false);
-		// drawBunnies(Model, prog, false);
-		// drawSign(Model, prog);
+		drawCommTower(Model, prog);
+		drawTower(Model, prog);
+		drawTrees(Model, prog, false);
+		drawBunnies(Model, prog, false);
+		drawSign(Model, prog);
 
 		prog->unbind();
 		

@@ -126,3 +126,11 @@ void WindowManager::cursor_pos_callback(GLFWwindow * window, double posX, double
 		instance->callbacks->cursorPositionCallback(window, posX, posY);
 	}
 }
+
+// void WindowManager::scroll_callback(GLFWwindow * window, double in_deltaX, double in_deltaY)
+// {
+	// if (instance && instance->callbacks)
+	// {
+		// instance->callbacks->scrollCallback(window, in_deltaX, in_deltaY);
+	// }
+// }
