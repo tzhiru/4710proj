@@ -5,16 +5,9 @@
 
 
 #include "Shape.h"
-#include "GLSL.h"
 #include "Program.h"
 
 #include <iostream>
-#include <glad/glad.h>
-#include <string>
-#include <vector>
-#include <memory>
-#include <glm/gtc/type_ptr.hpp>
-#include <glm/gtc/matrix_transform.hpp>
 
 #define MIN(a, b) ((a) < (b) ? (a) : (b)) 
 #define MAX(a, b) ((a) > (b) ? (a) : (b)) 
