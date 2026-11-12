@@ -18,6 +18,7 @@
 #include "Material.h"
 #include "Bezier.h"
 #include "Spline.h"
+#include "DrawMesh.h"
 
 #define TINYOBJLOADER_IMPLEMENTATION
 #include <tiny_obj_loader/tiny_obj_loader.h>
@@ -86,9 +87,6 @@ public:
 	float sTheta = 0;
 	float eTheta = 0;
 	float hTheta = 0;
-	
-	// material toggle
-	bool m_toggle = false;
 		
 	void keyCallback(GLFWwindow *window, int key, int scancode, int action, int mods)
 	{
@@ -108,9 +106,6 @@ public:
 		}
 		if (key == GLFW_KEY_S && action == GLFW_PRESS) {
 			eye -= camSpeed * center;
-		}
-		if (key == GLFW_KEY_M && action == GLFW_PRESS){
-			m_toggle = !m_toggle;
 		}
 		if (key == GLFW_KEY_Q && action == GLFW_PRESS){
 			lightTrans += 0.25f;
@@ -398,133 +393,7 @@ public:
 		mat4 viewer = lookAt(eye, center + eye, up);
   		glUniformMatrix4fv(shader->getUniform("V"), 1, GL_FALSE, value_ptr(viewer));
 	}
-	
-	void drawBunnies(shared_ptr<MatrixStack> Model, shared_ptr<Program> prog, bool shadow){
-		int material = m_toggle ? 4 : 3;
-		if(!shadow){ SetMaterial(prog, material); }
-		Model->pushMatrix();
-		float sp = 3.0;
-		float off = -3.5;
-		float y_ax = shadow ? -1.23f : -1.35f;
-		for (int i = 0; i < 3; i++) {
-			for (int j =0; j < 3; j++) {
-				Model->pushMatrix();
-				Model->translate(vec3(off + sp * i, y_ax, off + sp * j));
-				Model->rotate((float)(PI/4)*i+j, vec3(0, 1, 0));
-				Model->scale(vec3(4, 4, 4));
-				if(shadow){ Model->scale(vec3(1.0f, 0, 1.0f)); }
-				setModel(prog, Model);
-				theBunny->draw(prog);
-				Model->popMatrix();
-			}
-		}
-		Model->popMatrix();
-	}
-	
-	void drawCommTower(shared_ptr<MatrixStack> Model, shared_ptr<Program> prog){
-	    SetMaterial(prog, 6);
 		
-		Model->pushMatrix(); // comm towers
-		vec3 comm_center = findCenter(commMin, commMax);
-		float comm_scale = (2.0f / maxExtent(commMin, commMax))*12;
-		Model->translate(vec3(-comm_center.x, -0.65f, -comm_center.z - 40));
-		Model->rotate((float)PI, vec3(0, 1, 0));
-		Model->scale(vec3(comm_scale));
-		setModel(prog, Model);
-		
-		for(int i = 0; i < comm.size(); i++){
-			if (i != 6 && i!= 9){comm[i]->draw(prog);}
-		}
-		
-		Model->pushMatrix();					// animate dishes on the comm towers
-		Model->translate(vec3(10, 0, -10));
-		Model->rotate(sTheta/4, vec3(0, 1, 0));
-		Model->translate(vec3(-10, 0, 10));
-		setModel(prog, Model);
-		comm[6]->draw(prog);
-		Model->popMatrix();
-		
-		Model->pushMatrix();
-		Model->translate(vec3(-10, 0, -10));
-		Model->rotate(-sTheta/4, vec3(0, 1, 0));
-		Model->translate(vec3(10, 0, 10));
-		setModel(prog, Model);
-		comm[9]->draw(prog);
-		Model->popMatrix();
-		
-		Model->popMatrix(); // end comm towers
-	}
-	
-	void drawTower(shared_ptr<MatrixStack> Model, shared_ptr<Program> prog){
-		SetMaterial(prog, 5);
-		Model->pushMatrix();
-		vec3 t_center = findCenter(towerMin, towerMax);
-		float t_scale = (2.0f / maxExtent(towerMin, towerMax))*12;
-		for(int i = -6; i < 6; i++){
-			Model->pushMatrix();
-			Model->rotate((float)PI/2, vec3(0, 1, 0));
-			Model->translate(vec3(-t_center.x+(i*13), -1.4f, -t_center.z + 8));
-			Model->scale(vec3(t_scale));
-			setModel(prog, Model);
-			for (auto shape : tower){shape->draw(prog);}
-			Model->popMatrix();
-		}
-		for(int i = -5; i < 7; i++){
-			Model->pushMatrix();
-			Model->rotate(-(float)PI/2, vec3(0, 1, 0));
-			Model->translate(vec3(-t_center.x+(i*13), -1.4f, -t_center.z + 11));
-			Model->scale(vec3(t_scale));
-			setModel(prog, Model);
-			for (auto shape : tower){shape->draw(prog);}
-			Model->popMatrix();
-		}
-		Model->popMatrix();
-	}
-	
-	void drawSign(shared_ptr<MatrixStack> Model, shared_ptr<Program> prog){
-		SetMaterial(prog, 1);
-		Model->pushMatrix();
-		vec3 t_center = findCenter(signMin, signMax);
-		float t_scale = (2.0f / maxExtent(signMin, signMax))*1.25f;
-		Model->rotate((float)PI/10, vec3(0, 1, 1));
-		Model->translate(vec3(-t_center.x + 3, -1.7f, -t_center.z - 5));
-		Model->scale(vec3(t_scale));
-		setModel(prog, Model);
-		for (auto shape : sign){shape->draw(prog);}
-		Model->popMatrix();
-	}
-		
-	void drawTrees(shared_ptr<MatrixStack> Model, shared_ptr<Program> prog, bool shadow){
-		int material = m_toggle ? 3 : 4;
-		if(!shadow){ SetMaterial(prog, material); }
-		Model->pushMatrix();
-		vec3 t_center = findCenter(treeMin, treeMax);
-		float tree_scale = (2.0f / maxExtent(treeMin, treeMax)) * 2.0f;
-		float y_ax = shadow ? -1.24f : -1.30f;
-		Model->translate(vec3(-t_center.x, y_ax, -t_center.z));
-		vector<vec3> pos;
-		pos.push_back(vec3(-4, 0, -4));
-		pos.push_back(vec3(0, 0, -8));
-		pos.push_back(vec3(3, 0, -7));
-		pos.push_back(vec3(-3, 0, 6));
-		pos.push_back(vec3(2, 0, 3));
-		pos.push_back(vec3(2, 0, -10));
-		pos.push_back(vec3(1, 0, -3));
-		pos.push_back(vec3(-2, 0, 20));
-		for(int i = 0; i < pos.size(); i++){
-			Model->pushMatrix();
-			Model->translate(pos[i]);
-			Model->rotate((float)sin(i+2), vec3(0, 1, 0));
-			vec3 scale = (i%2 == 0) ? vec3(tree_scale) : vec3(tree_scale * 1.45f);
-			Model->scale(scale);
-			if(shadow){ Model->scale(vec3(1.0f, 0, 1.0f)); }
-			setModel(prog, Model);
-			for (auto shape : tree){shape->draw(prog);}
-			Model->popMatrix();
-		}
-		Model->popMatrix();
-	}
-	
 	void render(float frametime) {
 		// Get current frame buffer size.
 		int width, height;
@@ -555,11 +424,11 @@ public:
 		glUniform3f(prog->getUniform("lightPos"), 2.0f+lightTrans, 2.0f+lightY, 2.0f);
 		glUniform3f(prog->getUniform("lightColor"), 1.0f, 1.0f, 1.0f);
 		
-		drawCommTower(Model, prog);
-		drawTower(Model, prog);
-		drawTrees(Model, prog, false);
-		drawBunnies(Model, prog, false);
-		drawSign(Model, prog);
+		drawCommTower(Model, prog, comm, commMin, commMax, sTheta);
+		drawTower(Model, prog, tower, towerMin, towerMax);
+		drawTrees(Model, prog, tree, false, treeMin, treeMax);
+		drawBunnies(Model, prog, theBunny, false);
+		drawSign(Model, prog, sign, signMin, signMax);
 
 		prog->unbind();
 		
@@ -568,8 +437,8 @@ public:
 		glUniformMatrix4fv(shadow->getUniform("P"), 1, GL_FALSE, value_ptr(Projection->topMatrix()));
 		setView(shadow);
 		
-		drawTrees(Model, shadow, true);
-		drawBunnies(Model, shadow, true);
+		drawTrees(Model, shadow, tree, true, treeMin, treeMax);
+		drawBunnies(Model, shadow, theBunny, true);
 
 		shadow->unbind();
 		
