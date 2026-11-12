@@ -198,8 +198,13 @@ public:
 		texProg->addUniform("P");
 		texProg->addUniform("V");
 		texProg->addUniform("M");
-		texProg->addUniform("flip");
 		texProg->addUniform("Texture0");
+		texProg->addUniform("flip");
+		texProg->addUniform("MatAmb");
+		texProg->addUniform("MatDif");
+		texProg->addUniform("MatSpec");
+		texProg->addUniform("MatShine");
+		texProg->addUniform("lightColor");
 		texProg->addUniform("lightPos");
 		texProg->addAttribute("vertPos");
 		texProg->addAttribute("vertNor");
@@ -447,27 +452,13 @@ public:
 		glUniformMatrix4fv(texProg->getUniform("P"), 1, GL_FALSE, value_ptr(Projection->topMatrix()));
 		setView(texProg);
 		glUniformMatrix4fv(texProg->getUniform("M"), 1, GL_FALSE, value_ptr(Model->topMatrix()));
+		glUniform3f(texProg->getUniform("lightColor"), 1.0f, 1.0f, 1.0f);
 		glUniform3f(texProg->getUniform("lightPos"), 2.0f+lightTrans, 2.0f+lightY, 2.0f);
 		glUniform1i(texProg->getUniform("flip"), 1);
+		SetMaterial(texProg, 5);
 		drawGround(texProg);
 		texProg->unbind();
-		
-		texProg->bind();
-
-		glUniformMatrix4fv(texProg->getUniform("P"), 1, GL_FALSE, value_ptr(Projection->topMatrix()));
-		setView(texProg);
-		
-		glUniform1i(texProg->getUniform("flip"), 0);
-		texture1->bind(texProg->getUniform("Texture0"));
-		Model->pushMatrix();
-		Model->loadIdentity();
-		Model->scale(vec3(80.0));
-		setModel(texProg, Model);
-		sphere[0]->draw(texProg);
-		Model->popMatrix();
-		
-		texProg->unbind();
-		
+				
 		//animation update example
 		sTheta = (float)sin(glfwGetTime());
 		eTheta = std::max(0.0f, (float)sin(glfwGetTime()));

@@ -2,9 +2,13 @@
 uniform sampler2D Texture0;
 uniform int flip;
 
-in vec2 vTexCoord;
+uniform vec3 MatAmb;
+uniform vec3 MatDif;
+uniform vec3 MatSpec;
+uniform float MatShine;
+uniform vec3 lightColor;
 
-//in float dCo;
+in vec2 vTexCoord;
 
 in vec3 fragNor;
 in vec3 lightDir;
@@ -20,7 +24,10 @@ void main() {
 	normal = (flip < 1) ? -normal : normal;
 	vec3 light = normalize(lightDir);
 	
-	float dC = max(dot(normal, light), 0.0);		
-	Outcolor = dC * texColor0;
+	float dC = max(dot(normal, light), 0.0);
+	vec3 halfway = normalize(light + normalize(-EPos));
+	float spec = pow(max(dot(halfway, normal), 0.0), MatShine);
+	
+	Outcolor = (dC + spec) * texColor0;
 }
 
