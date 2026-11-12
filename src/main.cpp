@@ -81,13 +81,8 @@ public:
 	float time_last = 0.0f;
 	
 	//animation data
-	float lightTrans = 0;
-	float lightY = 0;
-	float gTrans = -3;
 	float sTheta = 0;
-	float eTheta = 0;
-	float hTheta = 0;
-		
+	
 	void keyCallback(GLFWwindow *window, int key, int scancode, int action, int mods)
 	{
 		float camSpeed = cam_speed_factor * time_delta;
@@ -106,12 +101,6 @@ public:
 		}
 		if (key == GLFW_KEY_S && action == GLFW_PRESS) {
 			eye -= camSpeed * center;
-		}
-		if (key == GLFW_KEY_Q && action == GLFW_PRESS){
-			lightTrans += 0.25f;
-		}
-		if (key == GLFW_KEY_E && action == GLFW_PRESS){
-			lightTrans -= 0.25f;
 		}
 		if (key == GLFW_KEY_Z && action == GLFW_PRESS) {
 			glPolygonMode( GL_FRONT_AND_BACK, GL_LINE );
@@ -186,7 +175,7 @@ public:
 		prog->addUniform("MatSpec");
 		prog->addUniform("MatShine");
 		prog->addUniform("lightColor");
-		prog->addUniform("lightPos");
+		prog->addUniform("lightDir");
 		prog->addAttribute("vertPos");
 		prog->addAttribute("vertNor");
 
@@ -425,9 +414,8 @@ public:
 		// Draw the scene
 		prog->bind();
 		glUniformMatrix4fv(prog->getUniform("P"), 1, GL_FALSE, value_ptr(Projection->topMatrix()));
-		//glUniformMatrix4fv(prog->getUniform("V"), 1, GL_FALSE, value_ptr(View->topMatrix()));
 		setView(prog);
-		glUniform3f(prog->getUniform("lightPos"), 2.0f+lightTrans, 2.0f+lightY, 2.0f);
+		glUniform3f(prog->getUniform("lightDir"), -0.2f, -1.0f, -0.8f);
 		glUniform3f(prog->getUniform("lightColor"), 1.0f, 1.0f, 1.0f);
 		
 		drawCommTower(Model, prog, comm, commMin, commMax, sTheta);
@@ -454,7 +442,7 @@ public:
 		setView(texProg);
 		glUniformMatrix4fv(texProg->getUniform("M"), 1, GL_FALSE, value_ptr(Model->topMatrix()));
 		glUniform3f(texProg->getUniform("lightColor"), 1.0f, 1.0f, 1.0f);
-		glUniform3f(texProg->getUniform("lightPos"), 2.0f+lightTrans, 2.0f+lightY, 2.0f);
+		glUniform3f(texProg->getUniform("lightPos"), 2.0f, 8.0f, 2.0f);
 		glUniform1i(texProg->getUniform("flip"), 1);
 		glUniform1i(texProg->getUniform("bp"), 0);
 		drawGround(texProg);
@@ -465,7 +453,7 @@ public:
 		setView(texProg);
 		glUniformMatrix4fv(texProg->getUniform("M"), 1, GL_FALSE, value_ptr(Model->topMatrix()));
 		glUniform3f(texProg->getUniform("lightColor"), 1.0f, 1.0f, 1.0f);
-		glUniform3f(texProg->getUniform("lightPos"), 2.0f+lightTrans, 2.0f+lightY, 2.0f);
+		glUniform3f(texProg->getUniform("lightPos"), 2.0f, 8.0f, 2.0f);
 		glUniform1i(texProg->getUniform("flip"), 0);
 		glUniform1i(texProg->getUniform("bp"), 0);
 		texture1->bind(texProg->getUniform("Texture0"));
@@ -479,8 +467,6 @@ public:
 
 		//animation update example
 		sTheta = (float)sin(glfwGetTime());
-		eTheta = std::max(0.0f, (float)sin(glfwGetTime()));
-		hTheta = std::max(0.0f, (float)cos(glfwGetTime()));
 
 		Projection->popMatrix();
 		
