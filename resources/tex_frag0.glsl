@@ -1,6 +1,7 @@
 #version 330 core
 uniform sampler2D Texture0;
 uniform int flip;
+uniform int bp;
 
 uniform vec3 MatAmb;
 uniform vec3 MatDif;
@@ -28,8 +29,11 @@ void main() {
 	vec3 halfway = normalize(light + normalize(-EPos));
 	float spec = pow(max(dot(halfway, normal), 0.0), MatShine);
 	
-	vec3 color = (dC + spec) * texColor0.rgb * lightColor;
-	Outcolor = vec4(color, 1.0);
-
+	if (bp == 1){
+		vec3 color = (dC + spec) * texColor0.rgb * lightColor;
+		Outcolor = vec4(color, 1.0);
+	}else{
+		Outcolor = dC * texColor0;
+	}
 }
 
