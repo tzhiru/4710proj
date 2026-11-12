@@ -28,6 +28,8 @@ void main() {
 	vec3 halfway = normalize(light + normalize(-EPos));
 	float spec = pow(max(dot(halfway, normal), 0.0), MatShine);
 	
-	Outcolor = (dC + spec) * texColor0;
+	vec3 color = (dC + spec) * texColor0.rgb * lightColor;
+	Outcolor = vec4(color, 1.0);
+
 }
 
