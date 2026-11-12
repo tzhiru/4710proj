@@ -60,9 +60,6 @@ public:
 	vec3 center = vec3(0.0f, 0.0f, -1.0f); // "target" / front
 	vec3 up = vec3(0.0f, 1.0f, 0.0f); // right axis
 	
-	vec3 view = vec3(0, 0, 1); // viewing axis
-	vec3 strafe = vec3(1, 0, 0); // side to side
-
 	float cam_pitch = 0.0f; // phi
 	float cam_yaw = -90.0f; // theta
 	bool first_pos = true;
@@ -102,19 +99,15 @@ public:
 		}
 		if (key == GLFW_KEY_A && action == GLFW_PRESS) {
 			eye -= normalize(cross(center, up)) * camSpeed;
-			//camera_update();
 		}
 		if (key == GLFW_KEY_D && action == GLFW_PRESS) {
 			eye += normalize(cross(center, up)) * camSpeed;
-			//camera_update();
 		}
 		if (key == GLFW_KEY_W && action == GLFW_PRESS) {
 			eye += camSpeed * center;
-			//camera_update();
 		}
 		if (key == GLFW_KEY_S && action == GLFW_PRESS) {
 			eye -= camSpeed * center;
-			//camera_update();
 		}
 		if (key == GLFW_KEY_M && action == GLFW_PRESS){
 			m_toggle = !m_toggle;
@@ -171,14 +164,6 @@ public:
 		center = normalize(dir);
 	}
 	
-	// void scrollCallback(GLFWwindow* window, double deltaX, double deltaY) {
-		// cam_pitch += deltaY * cam_sens;
-		// cam_yaw += deltaX * cam_sens;
-		// if(cam_pitch > 79.5f){ cam_pitch = 79.5f; }
-		// if(cam_pitch < -79.5f){ cam_pitch = -79.5f; }
-		// camera_update();
-	// }
-
 	void resizeCallback(GLFWwindow *window, int width, int height)
 	{
 		glViewport(0, 0, width, height);
@@ -296,27 +281,20 @@ public:
 		cam_dir.z = sin(radians(yaw)) * cos(radians(pitch));
 		return cam_dir;
 	}
-	
-	void camera_update(){
-		// view = normalize(calc_cam_direction(cam_pitch, cam_yaw));
-		// strafe = normalize(cross(view, up));
-		// center = eye + view;
-		vec3 dir = normalize(calc_cam_direction(cam_pitch, cam_yaw));
-		center = dir + eye;
-	}
-	
+		
 	void updateUsingCameraPath(float frametime)  {
-   	  if (goCamera) {
-       if(!splinepath[0].isDone()){
-       		splinepath[0].update(frametime);
-            eye = splinepath[0].getPosition();
-        } else if(!splinepath[1].isDone()){
-            splinepath[1].update(frametime);
-            eye = splinepath[1].getPosition();
-        }else{
-			goCamera = !goCamera;
+		// tour currently only works once
+		if (goCamera) {
+			if(!splinepath[0].isDone()){
+				splinepath[0].update(frametime);
+				eye = splinepath[0].getPosition();
+			}else if(!splinepath[1].isDone()){
+				splinepath[1].update(frametime);
+				eye = splinepath[1].getPosition();
+			}else{
+				goCamera = !goCamera;
+			}
 		}
-      }
    	}
 	
 	//directly pass quad for the ground to the GPU
