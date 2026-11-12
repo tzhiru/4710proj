@@ -75,6 +75,7 @@ bool WindowManager::init(int const width, int const height)
 	glfwSetCursorPosCallback(windowHandle, cursor_pos_callback);
 	//glfwSetInputMode(windowHandle, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
 	glfwSetInputMode(windowHandle, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+	//glfwSetScrollCallback(windowHandle, scroll_callback);
 
 	return true;
 }

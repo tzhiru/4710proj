@@ -6,6 +6,7 @@
 
 #include <iostream>
 #include <glad/glad.h>
+#include <chrono>
 
 #include "GLSL.h"
 #include "Program.h"
@@ -15,11 +16,12 @@
 #include "Texture.h"
 #include "Mesh.h"
 #include "Material.h"
+#include "Bezier.h"
+#include "Spline.h"
 
 #define TINYOBJLOADER_IMPLEMENTATION
 #include <tiny_obj_loader/tiny_obj_loader.h>
 
-// value_ptr for glm
 #include <glm/gtc/type_ptr.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 
@@ -51,25 +53,27 @@ public:
 	//ground VAO
 	GLuint GroundVertexArrayID;
 
-	shared_ptr<Texture> texture0;
+	shared_ptr<Texture> texture0, texture1;
 
-	//global data (larger program should be encapsulated)
-	vec3 gMin;
-	float gRot = 0;
-	
-	//camera
-	float gCamH = 0;
+	// camera
 	vec3 eye = vec3(0.0f, 0.0f, 3.0f); // position
 	vec3 center = vec3(0.0f, 0.0f, -1.0f); // "target" / front
 	vec3 up = vec3(0.0f, 1.0f, 0.0f); // right axis
 	
-	float cam_pitch = 0.0f;
-	float cam_yaw = -90.0f;
+	vec3 view = vec3(0, 0, 1); // viewing axis
+	vec3 strafe = vec3(1, 0, 0); // side to side
+
+	float cam_pitch = 0.0f; // phi
+	float cam_yaw = -90.0f; // theta
 	bool first_pos = true;
 	
-	float cam_speed_factor = 3.0f;
+	float cam_speed_factor = 5.0f;
 	float cam_sens = 0.1f;
-		
+	
+	// camera tour
+	Spline splinepath[2];
+	bool goCamera = false;
+	
 	// cursor 
 	float lastX = 0;
 	float lastY = 0;
@@ -88,15 +92,7 @@ public:
 	
 	// material toggle
 	bool m_toggle = false;
-	
-	vec3 calc_cam_direction(float pitch, float yaw){
-		vec3 cam_dir;
-		cam_dir.x = (cos(radians(yaw)) * cos(radians(pitch)));
-		cam_dir.y = sin(radians(pitch));
-		cam_dir.z = sin(radians(yaw)) * cos(radians(pitch));
-		return cam_dir;
-	}
-
+		
 	void keyCallback(GLFWwindow *window, int key, int scancode, int action, int mods)
 	{
 		float camSpeed = cam_speed_factor * time_delta;
@@ -106,15 +102,19 @@ public:
 		}
 		if (key == GLFW_KEY_A && action == GLFW_PRESS) {
 			eye -= normalize(cross(center, up)) * camSpeed;
+			//camera_update();
 		}
 		if (key == GLFW_KEY_D && action == GLFW_PRESS) {
 			eye += normalize(cross(center, up)) * camSpeed;
+			//camera_update();
 		}
 		if (key == GLFW_KEY_W && action == GLFW_PRESS) {
 			eye += camSpeed * center;
+			//camera_update();
 		}
 		if (key == GLFW_KEY_S && action == GLFW_PRESS) {
 			eye -= camSpeed * center;
+			//camera_update();
 		}
 		if (key == GLFW_KEY_M && action == GLFW_PRESS){
 			m_toggle = !m_toggle;
@@ -130,6 +130,9 @@ public:
 		}
 		if (key == GLFW_KEY_Z && action == GLFW_RELEASE) {
 			glPolygonMode( GL_FRONT_AND_BACK, GL_FILL );
+		}
+		if (key == GLFW_KEY_G && action == GLFW_RELEASE) {
+			goCamera = !goCamera;
 		}
 	}
 
@@ -166,13 +169,15 @@ public:
 		
 		vec3 dir = calc_cam_direction(cam_pitch, cam_yaw);
 		center = normalize(dir);
-		
-		//cout << "Pos X " << posX <<  " Pos Y " << posY << endl;
 	}
 	
-	//void scrollCallback(GLFWwindow* window, double deltaX, double deltaY) {
-		//code for pitch and yaw variable updates
-	//}
+	// void scrollCallback(GLFWwindow* window, double deltaX, double deltaY) {
+		// cam_pitch += deltaY * cam_sens;
+		// cam_yaw += deltaX * cam_sens;
+		// if(cam_pitch > 79.5f){ cam_pitch = 79.5f; }
+		// if(cam_pitch < -79.5f){ cam_pitch = -79.5f; }
+		// camera_update();
+	// }
 
 	void resizeCallback(GLFWwindow *window, int width, int height)
 	{
@@ -237,6 +242,15 @@ public:
   		texture0->init();
   		texture0->setUnit(0);
   		texture0->setWrapModes(GL_MIRRORED_REPEAT, GL_MIRRORED_REPEAT);
+		
+		texture1 = make_shared<Texture>();
+  		texture1->setFilename(resourceDirectory + "/fog.png");
+  		texture1->init();
+  		texture1->setUnit(1);
+  		texture1->setWrapModes(GL_CLAMP_TO_EDGE, GL_CLAMP_TO_EDGE);
+		
+		splinepath[0] = Spline(glm::vec3(-6,0,5), glm::vec3(-1,-5,5), glm::vec3(1, 5, 5), glm::vec3(2,0,5), 5);
+        splinepath[1] = Spline(glm::vec3(2,0,5), glm::vec3(3,-2,5), glm::vec3(-0.25, 0.25, 5), glm::vec3(0,0,5), 5);
 	}
 
 	void initGeom(const std::string& resourceDirectory)
@@ -274,6 +288,36 @@ public:
 		//code to load in the ground plane (CPU defined data passed to GPU)
 		initGround();
 	}
+	
+	vec3 calc_cam_direction(float pitch, float yaw){
+		vec3 cam_dir;
+		cam_dir.x = (cos(radians(yaw)) * cos(radians(pitch)));
+		cam_dir.y = sin(radians(pitch));
+		cam_dir.z = sin(radians(yaw)) * cos(radians(pitch));
+		return cam_dir;
+	}
+	
+	void camera_update(){
+		// view = normalize(calc_cam_direction(cam_pitch, cam_yaw));
+		// strafe = normalize(cross(view, up));
+		// center = eye + view;
+		vec3 dir = normalize(calc_cam_direction(cam_pitch, cam_yaw));
+		center = dir + eye;
+	}
+	
+	void updateUsingCameraPath(float frametime)  {
+   	  if (goCamera) {
+       if(!splinepath[0].isDone()){
+       		splinepath[0].update(frametime);
+            eye = splinepath[0].getPosition();
+        } else if(!splinepath[1].isDone()){
+            splinepath[1].update(frametime);
+            eye = splinepath[1].getPosition();
+        }else{
+			goCamera = !goCamera;
+		}
+      }
+   	}
 	
 	//directly pass quad for the ground to the GPU
 	void initGround() {
@@ -329,8 +373,8 @@ public:
       	glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(idx), idx, GL_STATIC_DRAW);
       }
 
-      //code to draw the ground plane
-     void drawGround(shared_ptr<Program> curS) {
+	//code to draw the ground plane
+    void drawGround(shared_ptr<Program> curS) {
      	curS->bind();
      	glBindVertexArray(GroundVertexArrayID);
      	texture0->bind(curS->getUniform("Texture0"));
@@ -371,6 +415,11 @@ public:
 	void setModel(std::shared_ptr<Program> prog, std::shared_ptr<MatrixStack>M) {
 		glUniformMatrix4fv(prog->getUniform("M"), 1, GL_FALSE, value_ptr(M->topMatrix()));
    	}
+	
+	void setView(shared_ptr<Program> shader) {
+		mat4 viewer = lookAt(eye, center + eye, up);
+  		glUniformMatrix4fv(shader->getUniform("V"), 1, GL_FALSE, value_ptr(viewer));
+	}
 	
 	void drawBunnies(shared_ptr<MatrixStack> Model, shared_ptr<Program> prog, bool shadow){
 		int material = m_toggle ? 4 : 3;
@@ -498,7 +547,7 @@ public:
 		Model->popMatrix();
 	}
 	
-	void render() {
+	void render(float frametime) {
 		// Get current frame buffer size.
 		int width, height;
 		glfwGetFramebufferSize(windowManager->getHandle(), &width, &height);
@@ -512,23 +561,19 @@ public:
 
 		// Create the matrix stacks - please leave these alone for now
 		auto Projection = make_shared<MatrixStack>();
-		auto View = make_shared<MatrixStack>();
 		auto Model = make_shared<MatrixStack>();
 
 		// Apply perspective projection.
 		Projection->pushMatrix();
 		Projection->perspective(45.0f, aspect, 0.01f, 100.0f);
 		
-		mat4 viewer = lookAt(eye, center + eye, up);
-		
-		View->pushMatrix();
-		View->loadIdentity();
-		View->multMatrix(viewer);
+		updateUsingCameraPath(frametime);
 
 		// Draw the scene
 		prog->bind();
 		glUniformMatrix4fv(prog->getUniform("P"), 1, GL_FALSE, value_ptr(Projection->topMatrix()));
-		glUniformMatrix4fv(prog->getUniform("V"), 1, GL_FALSE, value_ptr(View->topMatrix()));
+		//glUniformMatrix4fv(prog->getUniform("V"), 1, GL_FALSE, value_ptr(View->topMatrix()));
+		setView(prog);
 		glUniform3f(prog->getUniform("lightPos"), 2.0f+lightTrans, 2.0f+lightY, 2.0f);
 		glUniform3f(prog->getUniform("lightColor"), 1.0f, 1.0f, 1.0f);
 		
@@ -543,23 +588,37 @@ public:
 		// shadow shader
 		shadow->bind();
 		glUniformMatrix4fv(shadow->getUniform("P"), 1, GL_FALSE, value_ptr(Projection->topMatrix()));
-		glUniformMatrix4fv(shadow->getUniform("V"), 1, GL_FALSE, value_ptr(View->topMatrix()));
+		setView(shadow);
 		
-		// drawTrees(Model, shadow, true);
-		// drawBunnies(Model, shadow, true);
+		drawTrees(Model, shadow, true);
+		drawBunnies(Model, shadow, true);
 
 		shadow->unbind();
 		
 		//switch shaders to the texture mapping shader and draw the ground
 		texProg->bind();
 		glUniformMatrix4fv(texProg->getUniform("P"), 1, GL_FALSE, value_ptr(Projection->topMatrix()));
-		glUniformMatrix4fv(texProg->getUniform("V"), 1, GL_FALSE, value_ptr(View->topMatrix()));
+		setView(texProg);
 		glUniformMatrix4fv(texProg->getUniform("M"), 1, GL_FALSE, value_ptr(Model->topMatrix()));
 		glUniform3f(texProg->getUniform("lightPos"), 2.0f+lightTrans, 2.0f+lightY, 2.0f);
 		glUniform1i(texProg->getUniform("flip"), 1);
-		
 		drawGround(texProg);
+		texProg->unbind();
+		
+		texProg->bind();
 
+		glUniformMatrix4fv(texProg->getUniform("P"), 1, GL_FALSE, value_ptr(Projection->topMatrix()));
+		setView(texProg);
+		
+		glUniform1i(texProg->getUniform("flip"), 0);
+		texture1->bind(texProg->getUniform("Texture0"));
+		Model->pushMatrix();
+		Model->loadIdentity();
+		Model->scale(vec3(80.0));
+		setModel(texProg, Model);
+		sphere[0]->draw(texProg);
+		Model->popMatrix();
+		
 		texProg->unbind();
 		
 		//animation update example
@@ -567,9 +626,7 @@ public:
 		eTheta = std::max(0.0f, (float)sin(glfwGetTime()));
 		hTheta = std::max(0.0f, (float)cos(glfwGetTime()));
 
-		// Pop matrix stacks.
 		Projection->popMatrix();
-		View->popMatrix();
 		
 		float current = glfwGetTime();
 		time_delta = current - time_last;
@@ -604,12 +661,27 @@ int main(int argc, char *argv[])
 	application->init(resourceDir);
 	application->initGeom(resourceDir);
 
+	auto lastTime = chrono::high_resolution_clock::now();
 	// Loop until the user closes the window.
 	while (! glfwWindowShouldClose(windowManager->getHandle()))
 	{
-		// Render scene.
-		application->render();
+		// save current time for next frame
+		auto nextLastTime = chrono::high_resolution_clock::now();
 
+		// get time since last frame
+		float deltaTime =
+			chrono::duration_cast<std::chrono::microseconds>(
+				chrono::high_resolution_clock::now() - lastTime)
+				.count();
+		// convert microseconds (weird) to seconds (less weird)
+		deltaTime *= 0.000001;
+
+		// reset lastTime so that we can calculate the deltaTime
+		// on the next frame
+		lastTime = nextLastTime;
+
+		// Render scene.
+		application->render(deltaTime);
 		// Swap front and back buffers.
 		glfwSwapBuffers(windowManager->getHandle());
 		// Poll for and process events.
