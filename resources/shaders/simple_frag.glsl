@@ -10,9 +10,8 @@ uniform float MatShine;
 uniform vec3 lightColor;
 uniform vec3 lightDir;
 
-//interpolated normal and light vector in camera space
+//interpolated normal in camera space
 in vec3 fragNor;
-//in vec3 lightDir;
 
 //position of the vertex in camera space
 in vec3 EPos;

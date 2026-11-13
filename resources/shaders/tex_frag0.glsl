@@ -8,11 +8,11 @@ uniform vec3 MatDif;
 uniform vec3 MatSpec;
 uniform float MatShine;
 uniform vec3 lightColor;
+uniform vec3 lightDir;
 
 in vec2 vTexCoord;
 
 in vec3 fragNor;
-in vec3 lightDir;
 in vec3 EPos;
 
 out vec4 Outcolor;
@@ -23,7 +23,7 @@ void main() {
 	
 	vec3 normal = normalize(fragNor);
 	normal = (flip < 1) ? -normal : normal;
-	vec3 light = normalize(lightDir);
+	vec3 light = normalize(-lightDir);
 	
 	float dC = max(dot(normal, light), 0.0);
 	vec3 halfway = normalize(light + normalize(-EPos));

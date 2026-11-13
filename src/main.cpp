@@ -18,7 +18,6 @@
 #include "Material.h"
 #include "Bezier.h"
 #include "Spline.h"
-#include "DrawMesh.h"
 
 #define TINYOBJLOADER_IMPLEMENTATION
 #include <tiny_obj_loader/tiny_obj_loader.h>
@@ -43,9 +42,7 @@ public:
 
 	//our geometry
 	shared_ptr<Shape> theBunny;
-	vector<shared_ptr<Shape>> comm, tower, tree, sign, sphere;
-
-	vec3 commMin, commMax, towerMin, towerMax, treeMin, treeMax, signMin, signMax, sphMin, sphMax;
+	Mesh comm, tower, tree, sign, sphere, tree_trunk, tree_leaf;
 
 	//global data for ground plane - direct load constant defined CPU data to GPU (not obj)
 	GLuint GrndBuffObj, GrndNorBuffObj, GrndTexBuffObj, GIndxBuffObj;
@@ -54,7 +51,9 @@ public:
 	//ground VAO
 	GLuint GroundVertexArrayID;
 
-	shared_ptr<Texture> texture0, texture1;
+	shared_ptr<Texture> texture0, texture1, tex_bark, tex_leaf;
+	
+	vec3 lightDirection = vec3(-0.2f, -1.0f, -0.8f);
 
 	// camera
 	vec3 eye = vec3(0.0f, 0.0f, 3.0f); // position
@@ -65,7 +64,7 @@ public:
 	float cam_yaw = -90.0f; // theta
 	bool first_pos = true;
 	
-	float cam_speed_factor = 5.0f;
+	float cam_speed_factor = 10.0f;
 	float cam_sens = 0.1f;
 	
 	// camera tour
@@ -86,6 +85,7 @@ public:
 	void keyCallback(GLFWwindow *window, int key, int scancode, int action, int mods)
 	{
 		float camSpeed = cam_speed_factor * time_delta;
+		
 		if (key == GLFW_KEY_ESCAPE && action == GLFW_PRESS)
 		{
 			glfwSetWindowShouldClose(window, GL_TRUE);
@@ -165,7 +165,7 @@ public:
 		// Initialize the GLSL program that we will use for local shading
 		prog = make_shared<Program>();
 		prog->setVerbose(true);
-		prog->setShaderNames(resourceDirectory + "/simple_vert.glsl", resourceDirectory + "/simple_frag.glsl");
+		prog->setShaderNames(resourceDirectory + "/shaders/simple_vert.glsl", resourceDirectory + "/shaders/simple_frag.glsl");
 		prog->init();
 		prog->addUniform("P");
 		prog->addUniform("V");
@@ -182,7 +182,7 @@ public:
 		// Initialize the GLSL program that we will use for texture mapping
 		texProg = make_shared<Program>();
 		texProg->setVerbose(true);
-		texProg->setShaderNames(resourceDirectory + "/tex_vert.glsl", resourceDirectory + "/tex_frag0.glsl");
+		texProg->setShaderNames(resourceDirectory + "/shaders/tex_vert.glsl", resourceDirectory + "/shaders/tex_frag0.glsl");
 		texProg->init();
 		texProg->addUniform("P");
 		texProg->addUniform("V");
@@ -195,7 +195,7 @@ public:
 		texProg->addUniform("MatSpec");
 		texProg->addUniform("MatShine");
 		texProg->addUniform("lightColor");
-		texProg->addUniform("lightPos");
+		texProg->addUniform("lightDir");
 		texProg->addAttribute("vertPos");
 		texProg->addAttribute("vertNor");
 		texProg->addAttribute("vertTex");
@@ -203,7 +203,7 @@ public:
 		// shadow texture
 		shadow = make_shared<Program>();
 		shadow->setVerbose(true);
-		shadow->setShaderNames(resourceDirectory + "/simple_vert.glsl", resourceDirectory + "/shadow_frag.glsl");
+		shadow->setShaderNames(resourceDirectory + "/shaders/simple_vert.glsl", resourceDirectory + "/shaders/shadow_frag.glsl");
 		shadow->init();
 		shadow->addUniform("P");
 		shadow->addUniform("V");
@@ -213,16 +213,28 @@ public:
 
 		//read in and load the texture
 		texture0 = make_shared<Texture>();
-  		texture0->setFilename(resourceDirectory + "/ground19.jpg");
+  		texture0->setFilename(resourceDirectory + "/textures/ground19.jpg");
   		texture0->init();
   		texture0->setUnit(0);
   		texture0->setWrapModes(GL_MIRRORED_REPEAT, GL_MIRRORED_REPEAT);
 		
 		texture1 = make_shared<Texture>();
-  		texture1->setFilename(resourceDirectory + "/fog.jpg");
+  		texture1->setFilename(resourceDirectory + "/textures/fog.jpg");
   		texture1->init();
   		texture1->setUnit(1);
   		texture1->setWrapModes(GL_CLAMP_TO_EDGE, GL_CLAMP_TO_EDGE);
+		
+		tex_bark = make_shared<Texture>();
+  		tex_bark->setFilename(resourceDirectory + "/textures/maple_bark.png");
+  		tex_bark->init();
+  		tex_bark->setUnit(2);
+  		tex_bark->setWrapModes(GL_REPEAT, GL_REPEAT);
+		
+		tex_leaf = make_shared<Texture>();
+  		tex_leaf->setFilename(resourceDirectory + "/textures/metal58.jpg");
+  		tex_leaf->init();
+  		tex_leaf->setUnit(3);
+  		tex_leaf->setWrapModes(GL_CLAMP_TO_EDGE, GL_CLAMP_TO_EDGE);
 		
 		splinepath[0] = Spline(glm::vec3(-6,0,5), glm::vec3(-1,-5,5), glm::vec3(1, 5, 5), glm::vec3(2,0,5), 5);
         splinepath[1] = Spline(glm::vec3(2,0,5), glm::vec3(3,-2,5), glm::vec3(-0.25, 0.25, 5), glm::vec3(0,0,5), 5);
@@ -254,11 +266,15 @@ public:
 			theBunny->init();
 		}
 		
-		meshLoader(resourceDirectory, comm, "/comm.obj", commMin, commMax);
-		meshLoader(resourceDirectory, tower, "/tower.obj", towerMin, towerMax);
-		meshLoader(resourceDirectory, tree, "/maple.obj", treeMin, treeMax);
-		meshLoader(resourceDirectory, sign, "/stop.obj", signMin, signMax);
-		meshLoader(resourceDirectory, sphere, "/sphereWTex.obj", sphMin, sphMax);
+		sphere.load(resourceDirectory, "/sphereWTex.obj");
+		comm.load(resourceDirectory, "/comm.obj");
+		//meshLoader(resourceDirectory, comm, "/comm.obj", commMin, commMax);
+		//meshLoader(resourceDirectory, tower, "/tower.obj", towerMin, towerMax);
+		//meshLoader(resourceDirectory, tree, "/maple.obj", treeMin, treeMax);
+		//meshLoader(resourceDirectory, tree_trunk, "/maple_stem.obj", treeMin, treeMax);
+		//meshLoader(resourceDirectory, tree_leaf, "/maple_leaves.obj", treeMin, treeMax);
+		//meshLoader(resourceDirectory, sign, "/stop.obj", signMin, signMax);
+		//meshLoader(resourceDirectory, sphere, "/sphereWTex.obj", sphMin, sphMax);
 		
 		//code to load in the ground plane (CPU defined data passed to GPU)
 		initGround();
@@ -388,6 +404,10 @@ public:
 		mat4 viewer = lookAt(eye, center + eye, up);
   		glUniformMatrix4fv(shader->getUniform("V"), 1, GL_FALSE, value_ptr(viewer));
 	}
+	
+	void setLightDir(shared_ptr<Program> shader){
+		glUniform3f(shader->getUniform("lightDir"), -0.8f, -1.0f, -0.5f);
+	}
 		
 	void render(float frametime) {
 		// Get current frame buffer size.
@@ -415,14 +435,12 @@ public:
 		prog->bind();
 		glUniformMatrix4fv(prog->getUniform("P"), 1, GL_FALSE, value_ptr(Projection->topMatrix()));
 		setView(prog);
-		glUniform3f(prog->getUniform("lightDir"), -0.2f, -1.0f, -0.8f);
+		setLightDir(prog);
 		glUniform3f(prog->getUniform("lightColor"), 1.0f, 1.0f, 1.0f);
 		
-		drawCommTower(Model, prog, comm, commMin, commMax, sTheta);
-		drawTower(Model, prog, tower, towerMin, towerMax);
-		drawTrees(Model, prog, tree, false, treeMin, treeMax);
-		drawBunnies(Model, prog, theBunny, false);
-		drawSign(Model, prog, sign, signMin, signMax);
+		// drawCommTower(Model, prog, comm, commMin, commMax, sTheta);
+		// drawTower(Model, prog, tower, towerMin, towerMax);
+		// drawSign(Model, prog, sign, signMin, signMax);
 
 		prog->unbind();
 		
@@ -431,8 +449,8 @@ public:
 		glUniformMatrix4fv(shadow->getUniform("P"), 1, GL_FALSE, value_ptr(Projection->topMatrix()));
 		setView(shadow);
 		
-		drawTrees(Model, shadow, tree, true, treeMin, treeMax);
-		drawBunnies(Model, shadow, theBunny, true);
+		//drawTrees(Model, shadow, tree, true, treeMin, treeMax);
+		//drawBunnies(Model, shadow, theBunny, true);
 
 		shadow->unbind();
 		
@@ -442,7 +460,7 @@ public:
 		setView(texProg);
 		glUniformMatrix4fv(texProg->getUniform("M"), 1, GL_FALSE, value_ptr(Model->topMatrix()));
 		glUniform3f(texProg->getUniform("lightColor"), 1.0f, 1.0f, 1.0f);
-		glUniform3f(texProg->getUniform("lightPos"), 2.0f, 8.0f, 2.0f);
+		setLightDir(texProg);
 		glUniform1i(texProg->getUniform("flip"), 1);
 		glUniform1i(texProg->getUniform("bp"), 0);
 		drawGround(texProg);
@@ -453,16 +471,27 @@ public:
 		setView(texProg);
 		glUniformMatrix4fv(texProg->getUniform("M"), 1, GL_FALSE, value_ptr(Model->topMatrix()));
 		glUniform3f(texProg->getUniform("lightColor"), 1.0f, 1.0f, 1.0f);
-		glUniform3f(texProg->getUniform("lightPos"), 2.0f, 8.0f, 2.0f);
+		glUniform3f(texProg->getUniform("lightDir"), -0.2f, -1.0f, -0.8f);
 		glUniform1i(texProg->getUniform("flip"), 0);
 		glUniform1i(texProg->getUniform("bp"), 0);
 		texture1->bind(texProg->getUniform("Texture0"));
-		Model->pushMatrix();
-		Model->loadIdentity();
-		Model->scale(vec3(90.0));
+		
+		Model->pushMatrix();	 // skybox sphere
+		Model->scale(vec3(80.0));
 		setModel(texProg, Model);
-		sphere[0]->draw(texProg);
+		sphere.mesh[0]->draw(texProg);
 		Model->popMatrix();
+		
+		glUniform1i(texProg->getUniform("flip"), 1);
+		glUniform1i(texProg->getUniform("bp"), 1);
+		tex_bark->bind(texProg->getUniform("Texture0"));
+		
+		// Model->pushMatrix();
+		// Model->scale(vec3((2.0f / maxExtent(treeMin, treeMax))));
+		// setModel(texProg, Model);
+		// for (auto shape : tree_trunk){shape->draw(texProg);}
+		// Model->popMatrix();
+		
 		texProg->unbind();
 
 		//animation update example

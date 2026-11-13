@@ -1,11 +1,8 @@
 #include "Mesh.h"
 
-void meshLoader(
+void Mesh::load(
 	const std::string& resourceDirectory, 
-	std::vector<std::shared_ptr<Shape>>& mesh, 
-	std::string mFile, 
-	glm::vec3& mMin, 
-	glm::vec3& mMax
+	std::string mFile
 ){
 	std::vector<tinyobj::shape_t> TOshapes;
 	std::vector<tinyobj::material_t> objMaterials;
@@ -14,25 +11,28 @@ void meshLoader(
 	if (!rc) {
 		std::cerr << errStr << std::endl;
 	} else {
+		glm::vec3 mMin = glm::vec3(0);
+		glm::vec3 mMax = glm::vec3(0);
 		for (tinyobj::shape_t shapes : TOshapes){
 			auto shape = std::make_shared<Shape>();
 			shape->createShape(shapes);
 			shape->measure();
 			shape->init();
-			
 			mMin.x = MIN(mMin.x, shape->min.x);
 			mMax.x = MAX(mMax.x, shape->max.x);
 			mMin.y = MIN(mMin.y, shape->min.y);
 			mMax.y = MAX(mMax.y, shape->max.y);
 			mMin.z = MIN(mMin.z, shape->min.z);
 			mMax.z = MAX(mMax.z, shape->max.z);
-			
 			mesh.push_back(shape);
 		}
+		
+		center = Mesh::find_center(mMin, mMax);
+		extent = Mesh::max_extent(mMin, mMax);
 	}
 }
 
-glm::vec3 findCenter(glm::vec3 min, glm::vec3 max){
+glm::vec3 Mesh::find_center(glm::vec3 min, glm::vec3 max){
 	glm::vec3 result;
 	result.x = (max.x + min.x) / 2;
 	result.y = (max.y + min.y) / 2;
@@ -40,6 +40,14 @@ glm::vec3 findCenter(glm::vec3 min, glm::vec3 max){
 	return result;
 }
 	
-float maxExtent(glm::vec3 min, glm::vec3 max){
+float Mesh::max_extent(glm::vec3 min, glm::vec3 max){
 	return MAX((max.z - min.z), MAX((max.y - min.y), (max.x - min.x)));
+}
+
+float Mesh::get_scale(){
+	return (extent != 0) ? (2.0f / extent) : 0;
+}
+
+glm::vec3 Mesh::get_center(){
+	return center;
 }

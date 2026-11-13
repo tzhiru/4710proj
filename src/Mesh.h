@@ -12,17 +12,23 @@
 #define MIN(a, b) ((a) < (b) ? (a) : (b)) 
 #define MAX(a, b) ((a) > (b) ? (a) : (b)) 
 
+class Mesh {
+	
+public: 
 
-void meshLoader(
-	const std::string& resourceDirectory, 
-	std::vector<std::shared_ptr<Shape>>& mesh, 
-	std::string mFile, 
-	glm::vec3& mMin, 
-	glm::vec3& mMax
-);
+	std::vector<std::shared_ptr<Shape>> mesh;
+	
+	void load(const std::string& resourceDirectory, std::string mFile);
+	float get_scale();
+	glm::vec3 get_center();
 
-glm::vec3 findCenter(glm::vec3 min, glm::vec3 max);
-
-float maxExtent(glm::vec3 min, glm::vec3 max);
+private:
+	
+	glm::vec3 find_center(glm::vec3 min, glm::vec3 max);
+	float max_extent(glm::vec3 min, glm::vec3 max);
+	
+	glm::vec3 center = glm::vec3(0);
+	float extent = 0.0f;
+};
 
 #endif
