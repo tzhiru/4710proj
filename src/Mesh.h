@@ -19,15 +19,22 @@ public:
 	std::vector<std::shared_ptr<Shape>> mesh;
 	
 	void load(const std::string& resourceDirectory, std::string mFile);
+	
 	float get_scale();
+	
 	glm::vec3 get_center();
+	
+	void draw_all(std::shared_ptr<Program> prog);
+
 
 private:
 	
 	glm::vec3 find_center(glm::vec3 min, glm::vec3 max);
+	
 	float max_extent(glm::vec3 min, glm::vec3 max);
 	
 	glm::vec3 center = glm::vec3(0);
+	
 	float extent = 0.0f;
 };
 

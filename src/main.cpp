@@ -15,6 +15,7 @@
 #include "WindowManager.h"
 #include "Texture.h"
 #include "Mesh.h"
+#include "MeshDrawer.h"
 #include "Material.h"
 #include "Bezier.h"
 #include "Spline.h"
@@ -42,7 +43,7 @@ public:
 
 	//our geometry
 	shared_ptr<Shape> theBunny;
-	Mesh comm, tower, tree, sign, sphere, tree_trunk, tree_leaf;
+	Mesh comm, tower, sign, sphere, tree_trunk, tree_leaf;
 
 	//global data for ground plane - direct load constant defined CPU data to GPU (not obj)
 	GLuint GrndBuffObj, GrndNorBuffObj, GrndTexBuffObj, GIndxBuffObj;
@@ -242,41 +243,13 @@ public:
 
 	void initGeom(const std::string& resourceDirectory)
 	{
-		//EXAMPLE set up to read one shape from one obj file - convert to read several
-		// Initialize mesh
-		// Load geometry
- 		// Some obj files contain material information. We'll ignore them for this assignment.
-		
- 		vector<tinyobj::shape_t> TOshapes;
- 		vector<tinyobj::material_t> objMaterials;
- 		string errStr;
-
-		// Initialize bunny mesh.
-		vector<tinyobj::shape_t> TOshapesB;
- 		vector<tinyobj::material_t> objMaterialsB;
-		//load in the mesh and make the shape(s)
- 		bool rc = tinyobj::LoadObj(TOshapesB, objMaterialsB, errStr, (resourceDirectory + "/bunnyNoNorm.obj").c_str());
-		if (!rc) {
-			cerr << errStr << endl;
-		} else {
-			
-			theBunny = make_shared<Shape>();
-			theBunny->createShape(TOshapesB[0]);
-			theBunny->measure();
-			theBunny->init();
-		}
-		
 		sphere.load(resourceDirectory, "/sphereWTex.obj");
 		comm.load(resourceDirectory, "/comm.obj");
-		//meshLoader(resourceDirectory, comm, "/comm.obj", commMin, commMax);
-		//meshLoader(resourceDirectory, tower, "/tower.obj", towerMin, towerMax);
-		//meshLoader(resourceDirectory, tree, "/maple.obj", treeMin, treeMax);
-		//meshLoader(resourceDirectory, tree_trunk, "/maple_stem.obj", treeMin, treeMax);
-		//meshLoader(resourceDirectory, tree_leaf, "/maple_leaves.obj", treeMin, treeMax);
-		//meshLoader(resourceDirectory, sign, "/stop.obj", signMin, signMax);
-		//meshLoader(resourceDirectory, sphere, "/sphereWTex.obj", sphMin, sphMax);
+		sign.load(resourceDirectory, "/stop.obj");
+		tower.load(resourceDirectory, "/tower.obj");
+		tree_trunk.load(resourceDirectory, "/maple_stem.obj");
+		tree_leaf.load(resourceDirectory, "/maple_leaves.obj");
 		
-		//code to load in the ground plane (CPU defined data passed to GPU)
 		initGround();
 	}
 	
@@ -438,9 +411,9 @@ public:
 		setLightDir(prog);
 		glUniform3f(prog->getUniform("lightColor"), 1.0f, 1.0f, 1.0f);
 		
-		// drawCommTower(Model, prog, comm, commMin, commMax, sTheta);
-		// drawTower(Model, prog, tower, towerMin, towerMax);
-		// drawSign(Model, prog, sign, signMin, signMax);
+		drawCommTower(Model, prog, comm, sTheta);
+		drawTower(Model, prog, tower);
+		drawSign(Model, prog, sign);
 
 		prog->unbind();
 		

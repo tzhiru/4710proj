@@ -51,3 +51,7 @@ float Mesh::get_scale(){
 glm::vec3 Mesh::get_center(){
 	return center;
 }
+
+void Mesh::draw_all(std::shared_ptr<Program> prog){
+	for (auto shape : mesh){shape->draw(prog);}
+}
