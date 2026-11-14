@@ -132,6 +132,11 @@ void drawTrees(std::shared_ptr<MatrixStack> Model,
 	pos.push_back(glm::vec3(2, 0, -10));
 	pos.push_back(glm::vec3(1, 0, -3));
 	pos.push_back(glm::vec3(-2, 0, 20));
+	pos.push_back(glm::vec3(-4, 0, -15));
+	pos.push_back(glm::vec3(0, 0, -18));
+	pos.push_back(glm::vec3(3, 0, -17));
+	pos.push_back(glm::vec3(-5, 0, -45));
+	pos.push_back(glm::vec3(2, 0, -30));
 	
 	for(int i = 0; i < pos.size(); i++){
 		Model->pushMatrix();

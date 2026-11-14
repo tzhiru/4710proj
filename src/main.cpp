@@ -238,8 +238,8 @@ public:
   		tex_leaf->setUnit(3);
   		tex_leaf->setWrapModes(GL_CLAMP_TO_EDGE, GL_CLAMP_TO_EDGE);
 		
-		splinepath[0] = Spline(glm::vec3(-6,0,5), glm::vec3(-1,-5,5), glm::vec3(1, 5, 5), glm::vec3(2,0,5), 5);
-        splinepath[1] = Spline(glm::vec3(2,0,5), glm::vec3(3,-2,5), glm::vec3(-0.25, 0.25, 5), glm::vec3(0,0,5), 5);
+		splinepath[0] = Spline(glm::vec3(-6,0,5), glm::vec3(-2,10,-30), glm::vec3(1, 10, -5), glm::vec3(2,5,5), 5);
+        splinepath[1] = Spline(glm::vec3(2,5,5), glm::vec3(3, 10, 15), glm::vec3(1, 5, 10), glm::vec3(0,0,5), 5);
 	}
 
 	void initGeom(const std::string& resourceDirectory)
