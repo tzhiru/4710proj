@@ -54,7 +54,7 @@ public:
 
 	shared_ptr<Texture> texture0, texture1, tex_bark, tex_leaf;
 	
-	vec3 lightDirection = vec3(-0.2f, -1.0f, -0.8f);
+	vec3 lightDirection = vec3(-0.2f, -1.0f, 0.8f);
 
 	// camera
 	vec3 eye = vec3(0.0f, 0.0f, 3.0f); // position
@@ -233,7 +233,7 @@ public:
   		tex_bark->setWrapModes(GL_REPEAT, GL_REPEAT);
 		
 		tex_leaf = make_shared<Texture>();
-  		tex_leaf->setFilename(resourceDirectory + "/textures/metal58.jpg");
+  		tex_leaf->setFilename(resourceDirectory + "/textures/leaftex.jpg");
   		tex_leaf->init();
   		tex_leaf->setUnit(3);
   		tex_leaf->setWrapModes(GL_CLAMP_TO_EDGE, GL_CLAMP_TO_EDGE);
