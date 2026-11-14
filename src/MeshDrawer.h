@@ -8,6 +8,7 @@
 #include "MatrixStack.h"
 #include "Mesh.h"
 #include "Material.h"
+#include "Texture.h"
 
 #define PI 3.14159265358979323846
 
@@ -28,6 +29,15 @@ void drawSign(
 	std::shared_ptr<MatrixStack> Model, 
 	std::shared_ptr<Program> prog, 
 	Mesh sign
+	);
+
+void drawTree(std::shared_ptr<MatrixStack> Model, 
+	std::shared_ptr<Program> prog, 
+	Mesh trunk,
+	Mesh leaf,
+	bool shadow,
+	std::shared_ptr<Texture> trunk_texture,
+	std::shared_ptr<Texture> leaf_texture
 	);
 
 void SetModel(glm::vec3 trans, float rotY, float rotX, float sc, std::shared_ptr<Program> curS);

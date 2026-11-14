@@ -22,7 +22,7 @@ void main() {
 	vec4 texColor0 = texture(Texture0, vTexCoord);
 	
 	vec3 normal = normalize(fragNor);
-	normal = (flip < 1) ? -normal : normal;
+	normal = (flip == 1) ? -normal : normal;
 	vec3 light = normalize(-lightDir);
 	
 	float dC = max(dot(normal, light), 0.0);

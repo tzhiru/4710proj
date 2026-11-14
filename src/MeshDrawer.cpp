@@ -86,6 +86,34 @@ void drawSign(
 	Model->popMatrix();
 }
 
+void drawTree(std::shared_ptr<MatrixStack> Model, 
+	std::shared_ptr<Program> prog, 
+	Mesh trunk,
+	Mesh leaf,
+	bool shadow, 
+	std::shared_ptr<Texture> trunk_texture,
+	std::shared_ptr<Texture> leaf_texture
+	){	
+	Model->pushMatrix();
+	float y_ax = shadow ? -1.24f : -1.30f;
+
+	Model->translate(glm::vec3(-trunk.get_center().x, y_ax, -trunk.get_center().z));
+	Model->scale(glm::vec3(trunk.get_scale() * 2.0f));
+	if(shadow){ Model->scale(glm::vec3(1.0f, 0, 1.0f)); }
+	
+	trunk_texture->bind(prog->getUniform("Texture0"));
+	SetMaterial(prog, 5);
+	setModel(prog, Model);
+	trunk.draw_all(prog);
+	
+	leaf_texture->bind(prog->getUniform("Texture0"));
+	SetMaterial(prog, 6);
+	setModel(prog, Model);
+	leaf.draw_all(prog);
+	
+	Model->popMatrix();
+}
+
 void SetModel(glm::vec3 trans, float rotY, float rotX, float sc, std::shared_ptr<Program> curS) {
   		glm::mat4 Trans = glm::translate( glm::mat4(1.0f), trans);
   		glm::mat4 RotX = glm::rotate( glm::mat4(1.0f), rotX, glm::vec3(1, 0, 0));

@@ -226,7 +226,8 @@ public:
   		texture1->setWrapModes(GL_CLAMP_TO_EDGE, GL_CLAMP_TO_EDGE);
 		
 		tex_bark = make_shared<Texture>();
-  		tex_bark->setFilename(resourceDirectory + "/textures/maple_bark.png");
+  		//tex_bark->setFilename(resourceDirectory + "/textures/maple_bark.png");
+		tex_bark->setFilename(resourceDirectory + "/textures/bark.jpg");
   		tex_bark->init();
   		tex_bark->setUnit(2);
   		tex_bark->setWrapModes(GL_REPEAT, GL_REPEAT);
@@ -434,7 +435,7 @@ public:
 		glUniformMatrix4fv(texProg->getUniform("M"), 1, GL_FALSE, value_ptr(Model->topMatrix()));
 		glUniform3f(texProg->getUniform("lightColor"), 1.0f, 1.0f, 1.0f);
 		setLightDir(texProg);
-		glUniform1i(texProg->getUniform("flip"), 1);
+		glUniform1i(texProg->getUniform("flip"), 0);
 		glUniform1i(texProg->getUniform("bp"), 0);
 		drawGround(texProg);
 		texProg->unbind();
@@ -445,7 +446,7 @@ public:
 		glUniformMatrix4fv(texProg->getUniform("M"), 1, GL_FALSE, value_ptr(Model->topMatrix()));
 		glUniform3f(texProg->getUniform("lightColor"), 1.0f, 1.0f, 1.0f);
 		glUniform3f(texProg->getUniform("lightDir"), -0.2f, -1.0f, -0.8f);
-		glUniform1i(texProg->getUniform("flip"), 0);
+		glUniform1i(texProg->getUniform("flip"), 1);
 		glUniform1i(texProg->getUniform("bp"), 0);
 		texture1->bind(texProg->getUniform("Texture0"));
 		
@@ -455,15 +456,9 @@ public:
 		sphere.mesh[0]->draw(texProg);
 		Model->popMatrix();
 		
-		glUniform1i(texProg->getUniform("flip"), 1);
+		glUniform1i(texProg->getUniform("flip"), 0);
 		glUniform1i(texProg->getUniform("bp"), 1);
-		tex_bark->bind(texProg->getUniform("Texture0"));
-		
-		// Model->pushMatrix();
-		// Model->scale(vec3((2.0f / maxExtent(treeMin, treeMax))));
-		// setModel(texProg, Model);
-		// for (auto shape : tree_trunk){shape->draw(texProg);}
-		// Model->popMatrix();
+		drawTree(Model, texProg, tree_trunk, tree_leaf, false, tex_bark, tex_leaf);
 		
 		texProg->unbind();
 
