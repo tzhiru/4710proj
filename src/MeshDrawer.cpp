@@ -93,24 +93,57 @@ void drawTree(std::shared_ptr<MatrixStack> Model,
 	bool shadow, 
 	std::shared_ptr<Texture> trunk_texture,
 	std::shared_ptr<Texture> leaf_texture
-	){	
-	Model->pushMatrix();
-	float y_ax = shadow ? -1.24f : -1.30f;
-
-	Model->translate(glm::vec3(-trunk.get_center().x, y_ax, -trunk.get_center().z));
-	Model->scale(glm::vec3(trunk.get_scale() * 2.0f));
-	if(shadow){ Model->scale(glm::vec3(1.0f, 0, 1.0f)); }
-	
-	trunk_texture->bind(prog->getUniform("Texture0"));
-	SetMaterial(prog, 5);
-	setModel(prog, Model);
+	){			
+	if(!shadow){
+		SetMaterial(prog, 5);
+		trunk_texture->bind(prog->getUniform("Texture0"));
+	}
 	trunk.draw_all(prog);
 	
-	leaf_texture->bind(prog->getUniform("Texture0"));
-	SetMaterial(prog, 6);
-	setModel(prog, Model);
+	if(!shadow){
+		SetMaterial(prog, 6);
+		leaf_texture->bind(prog->getUniform("Texture0"));
+	}
 	leaf.draw_all(prog);
+}
+
+void drawTrees(std::shared_ptr<MatrixStack> Model, 
+	std::shared_ptr<Program> prog, 
+	Mesh trunk,
+	Mesh leaf,
+	bool shadow, 
+	std::shared_ptr<Texture> trunk_texture,
+	std::shared_ptr<Texture> leaf_texture
+	){
+
+	Model->pushMatrix();
 	
+	float y_ax = shadow ? -1.24f : -1.30f;
+	Model->translate(glm::vec3(-trunk.get_center().x, y_ax, -trunk.get_center().z));
+	float tree_scale = trunk.get_scale() * 2.0f;
+	//if(shadow){ Model->scale(glm::vec3(1.0f, 0, 1.0f)); }
+	
+	std::vector<glm::vec3> pos;
+	pos.push_back(glm::vec3(-4, 0, -4));
+	pos.push_back(glm::vec3(0, 0, -8));
+	pos.push_back(glm::vec3(3, 0, -7));
+	pos.push_back(glm::vec3(-3, 0, 6));
+	pos.push_back(glm::vec3(2, 0, 3));
+	pos.push_back(glm::vec3(2, 0, -10));
+	pos.push_back(glm::vec3(1, 0, -3));
+	pos.push_back(glm::vec3(-2, 0, 20));
+	
+	for(int i = 0; i < pos.size(); i++){
+		Model->pushMatrix();
+		Model->translate(pos[i]);
+		Model->rotate((float)sin(i+2), glm::vec3(0, 1, 0));
+		glm::vec3 scale = (i%2 == 0) ? glm::vec3(tree_scale) : glm::vec3(tree_scale * 1.45f);
+		Model->scale(scale);
+		if(shadow){ Model->scale(glm::vec3(1.0f, 0, 1.0f)); }
+		setModel(prog, Model);
+		drawTree(Model, prog, trunk, leaf, shadow, trunk_texture, leaf_texture);
+		Model->popMatrix();
+	}
 	Model->popMatrix();
 }
 

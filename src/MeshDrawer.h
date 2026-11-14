@@ -40,6 +40,15 @@ void drawTree(std::shared_ptr<MatrixStack> Model,
 	std::shared_ptr<Texture> leaf_texture
 	);
 
+void drawTrees(std::shared_ptr<MatrixStack> Model, 
+	std::shared_ptr<Program> prog, 
+	Mesh trunk,
+	Mesh leaf,
+	bool shadow,
+	std::shared_ptr<Texture> trunk_texture,
+	std::shared_ptr<Texture> leaf_texture
+	);
+
 void SetModel(glm::vec3 trans, float rotY, float rotX, float sc, std::shared_ptr<Program> curS);
 
 void setModel(std::shared_ptr<Program> prog, std::shared_ptr<MatrixStack>M);

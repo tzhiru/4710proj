@@ -458,7 +458,7 @@ public:
 		
 		glUniform1i(texProg->getUniform("flip"), 0);
 		glUniform1i(texProg->getUniform("bp"), 1);
-		drawTree(Model, texProg, tree_trunk, tree_leaf, false, tex_bark, tex_leaf);
+		drawTrees(Model, texProg, tree_trunk, tree_leaf, false, tex_bark, tex_leaf);
 		
 		texProg->unbind();
 
