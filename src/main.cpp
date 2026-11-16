@@ -64,6 +64,7 @@ public:
 	float cam_pitch = 0.0f; // phi
 	float cam_yaw = -90.0f; // theta
 	bool first_pos = true;
+	bool grounded = true;
 	
 	float cam_speed_factor = 10.0f;
 	float cam_sens = 0.1f;
@@ -71,6 +72,7 @@ public:
 	// camera tour
 	Spline splinepath[2];
 	bool goCamera = false;
+	bool firstGo = false;
 	
 	// cursor 
 	float lastX = 0;
@@ -82,6 +84,9 @@ public:
 	
 	//animation data
 	float sTheta = 0;
+	
+	// int window_width = 640;
+	// int window_height = 480;
 	
 	void keyCallback(GLFWwindow *window, int key, int scancode, int action, int mods)
 	{
@@ -109,8 +114,17 @@ public:
 		if (key == GLFW_KEY_Z && action == GLFW_RELEASE) {
 			glPolygonMode( GL_FRONT_AND_BACK, GL_FILL );
 		}
-		if (key == GLFW_KEY_G && action == GLFW_RELEASE) {
-			goCamera = !goCamera;
+		if (key == GLFW_KEY_G && action == GLFW_PRESS) {
+			if(!firstGo){
+				goCamera = true;
+				firstGo = true;
+			}
+		}
+		if (key == GLFW_KEY_R && action == GLFW_RELEASE) {
+			grounded = !grounded;
+		}
+		if(grounded){
+			eye[1] = 0.0f; // keep on y-axis
 		}
 	}
 
@@ -124,34 +138,39 @@ public:
 		}
 	}
 	
-	void cursorPositionCallback(GLFWwindow *window, double posX, double posY){
-		if(first_pos){
+	void cursorPositionCallback(GLFWwindow *window, double posX, double posY)
+	{
+		if(!goCamera){
+			if(first_pos){
+				lastX = posX;
+				lastY = posY;
+				first_pos = false;
+			}
+			
+			float off_x = posX - lastX;
+			float off_y = posY - lastY;
 			lastX = posX;
 			lastY = posY;
-			first_pos = false;
-		}
-		
-		float off_x = posX - lastX;
-		float off_y = posY - lastY;
-		lastX = posX;
-		lastY = posY;
-		
-		off_x *= cam_sens;
-		off_y *= cam_sens;
-		
-		cam_yaw += off_x;
-		cam_pitch += off_y;
-		
-		if(cam_pitch > 79.5f){ cam_pitch = 79.5f; }
-		if(cam_pitch < -79.5f){ cam_pitch = -79.5f; }
-		
-		vec3 dir = calc_cam_direction(cam_pitch, cam_yaw);
-		center = normalize(dir);
+			
+			off_x *= cam_sens;
+			off_y *= cam_sens;
+			
+			cam_yaw += off_x;
+			cam_pitch += off_y;
+			
+			if(cam_pitch > 79.5f){ cam_pitch = 79.5f; }
+			if(cam_pitch < -79.5f){ cam_pitch = -79.5f; }
+			
+			vec3 dir = calc_cam_direction(cam_pitch, cam_yaw);
+			center = normalize(dir);
+		}		
 	}
 	
 	void resizeCallback(GLFWwindow *window, int width, int height)
 	{
 		glViewport(0, 0, width, height);
+		// window_width = width;
+		// window_height = height;
 	}
 
 	void init(const std::string& resourceDirectory)
@@ -254,17 +273,20 @@ public:
 		initGround();
 	}
 	
-	vec3 calc_cam_direction(float pitch, float yaw){
+	vec3 calc_cam_direction(float pitch, float yaw)
+	{
 		vec3 cam_dir;
 		cam_dir.x = (cos(radians(yaw)) * cos(radians(pitch)));
 		cam_dir.y = sin(radians(pitch));
 		cam_dir.z = sin(radians(yaw)) * cos(radians(pitch));
 		return cam_dir;
 	}
-		
-	void updateUsingCameraPath(float frametime)  {
+
+	void updateUsingCameraPath(float frametime)
+	{
 		// tour currently only works once
 		if (goCamera) {
+			center = vec3(0, 0, -1);
 			if(!splinepath[0].isDone()){
 				splinepath[0].update(frametime);
 				eye = splinepath[0].getPosition();
@@ -272,13 +294,14 @@ public:
 				splinepath[1].update(frametime);
 				eye = splinepath[1].getPosition();
 			}else{
-				goCamera = !goCamera;
+				goCamera = false;
 			}
 		}
    	}
 	
 	//directly pass quad for the ground to the GPU
-	void initGround() {
+	void initGround()
+	{
 
 		float g_groundSize = 75;
 		float g_groundY = -0.25f;
@@ -332,7 +355,8 @@ public:
       }
 
 	//code to draw the ground plane
-    void drawGround(shared_ptr<Program> curS) {
+    void drawGround(shared_ptr<Program> curS)
+	{
      	curS->bind();
      	glBindVertexArray(GroundVertexArrayID);
      	texture0->bind(curS->getUniform("Texture0"));
@@ -412,9 +436,9 @@ public:
 		setLightDir(prog);
 		glUniform3f(prog->getUniform("lightColor"), 1.0f, 1.0f, 1.0f);
 		
-		drawCommTower(Model, prog, comm, sTheta);
-		drawTower(Model, prog, tower);
-		drawSign(Model, prog, sign);
+		// drawCommTower(Model, prog, comm, sTheta);
+		// drawTower(Model, prog, tower);
+		// drawSign(Model, prog, sign);
 
 		prog->unbind();
 		
@@ -423,8 +447,7 @@ public:
 		glUniformMatrix4fv(shadow->getUniform("P"), 1, GL_FALSE, value_ptr(Projection->topMatrix()));
 		setView(shadow);
 		
-		//drawTrees(Model, shadow, tree, true, treeMin, treeMax);
-		//drawBunnies(Model, shadow, theBunny, true);
+		//drawTrees(Model, texProg, tree_trunk, tree_leaf, true, tex_bark, tex_leaf);
 
 		shadow->unbind();
 		
