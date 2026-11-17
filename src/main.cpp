@@ -482,7 +482,7 @@ public:
 		glUniform1i(texProg->getUniform("bp"), 0);
 		texture1->bind(texProg->getUniform("Texture0"));
 		Model->pushMatrix();	 // skybox sphere
-		Model->scale(vec3(80.0));
+		Model->scale(vec3(90.0));
 		setModel(texProg, Model);
 		sphere.mesh[0]->draw(texProg);
 		Model->popMatrix();
