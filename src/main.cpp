@@ -38,20 +38,14 @@ public:
 
 	WindowManager * windowManager = nullptr;
 
-	// Shader programs
 	std::shared_ptr<Program> prog, texProg, shadow;
-
-	//our geometry
-	shared_ptr<Shape> theBunny;
 	Mesh comm, tower, sign, sphere, tree_trunk, tree_leaf;
 
 	//global data for ground plane - direct load constant defined CPU data to GPU (not obj)
 	GLuint GrndBuffObj, GrndNorBuffObj, GrndTexBuffObj, GIndxBuffObj;
 	int g_GiboLen;
-	
-	//ground VAO
 	GLuint GroundVertexArrayID;
-
+	
 	shared_ptr<Texture> texture0, texture1, tex_bark, tex_leaf;
 	
 	vec3 lightDirection = vec3(-0.2f, -1.0f, 0.8f);
@@ -60,12 +54,12 @@ public:
 	vec3 eye = vec3(0.0f, 0.0f, 3.0f); // position
 	vec3 center = vec3(0.0f, 0.0f, -1.0f); // "target" / front
 	vec3 up = vec3(0.0f, 1.0f, 0.0f); // right axis
-	
 	float cam_pitch = 0.0f; // phi
 	float cam_yaw = -90.0f; // theta
 	bool first_pos = true;
 	bool grounded = true;
 	
+	// camera vars
 	float cam_speed_factor = 10.0f;
 	float cam_sens = 0.1f;
 	
@@ -82,8 +76,8 @@ public:
 	float time_delta = 0.0f;
 	float time_last = 0.0f;
 	
-	//animation data
-	float sTheta = 0;
+	// misc
+	float sTheta = 0; // animation time
 	
 	// int window_width = 640;
 	// int window_height = 480;
@@ -120,7 +114,7 @@ public:
 				firstGo = true;
 			}
 		}
-		if (key == GLFW_KEY_R && action == GLFW_RELEASE) {
+		if (key == GLFW_KEY_R && action == GLFW_PRESS) {
 			grounded = !grounded;
 		}
 		if(grounded){
@@ -303,7 +297,7 @@ public:
 	void initGround()
 	{
 
-		float g_groundSize = 75;
+		float g_groundSize = 70;
 		float g_groundY = -0.25f;
 		float tiles = 20.0f; // times texture repeats
 
@@ -398,8 +392,11 @@ public:
 		glUniformMatrix4fv(prog->getUniform("M"), 1, GL_FALSE, value_ptr(M->topMatrix()));
    	}
 	
-	void setView(shared_ptr<Program> shader) {
+	void setView(shared_ptr<Program> shader, bool follow) {
 		mat4 viewer = lookAt(eye, center + eye, up);
+		if(follow){
+			viewer = mat4(mat3(viewer));
+		}
   		glUniformMatrix4fv(shader->getUniform("V"), 1, GL_FALSE, value_ptr(viewer));
 	}
 	
@@ -432,64 +429,69 @@ public:
 		// Draw the scene
 		prog->bind();
 		glUniformMatrix4fv(prog->getUniform("P"), 1, GL_FALSE, value_ptr(Projection->topMatrix()));
-		setView(prog);
+		setView(prog, false);
 		setLightDir(prog);
 		glUniform3f(prog->getUniform("lightColor"), 1.0f, 1.0f, 1.0f);
 		
-		// drawCommTower(Model, prog, comm, sTheta);
-		// drawTower(Model, prog, tower);
-		// drawSign(Model, prog, sign);
+		drawCommTower(Model, prog, comm, sTheta);
+		drawTower(Model, prog, tower);
+		drawSign(Model, prog, sign);
 
 		prog->unbind();
 		
 		// shadow shader
 		shadow->bind();
 		glUniformMatrix4fv(shadow->getUniform("P"), 1, GL_FALSE, value_ptr(Projection->topMatrix()));
-		setView(shadow);
+		setView(shadow, false);
 		
-		//drawTrees(Model, texProg, tree_trunk, tree_leaf, true, tex_bark, tex_leaf);
+		drawTrees(Model, texProg, tree_trunk, tree_leaf, true, tex_bark, tex_leaf);
 
 		shadow->unbind();
 		
 		//switch shaders to the texture mapping shader and draw the ground
 		texProg->bind();
 		glUniformMatrix4fv(texProg->getUniform("P"), 1, GL_FALSE, value_ptr(Projection->topMatrix()));
-		setView(texProg);
+		setView(texProg, false);
 		glUniformMatrix4fv(texProg->getUniform("M"), 1, GL_FALSE, value_ptr(Model->topMatrix()));
 		glUniform3f(texProg->getUniform("lightColor"), 1.0f, 1.0f, 1.0f);
 		setLightDir(texProg);
 		glUniform1i(texProg->getUniform("flip"), 0);
 		glUniform1i(texProg->getUniform("bp"), 0);
-		drawGround(texProg);
+		drawGround(texProg);		
 		texProg->unbind();
 		
 		texProg->bind();
 		glUniformMatrix4fv(texProg->getUniform("P"), 1, GL_FALSE, value_ptr(Projection->topMatrix()));
-		setView(texProg);
+		setView(texProg, false);
+		glUniformMatrix4fv(texProg->getUniform("M"), 1, GL_FALSE, value_ptr(Model->topMatrix()));
+		glUniform3f(texProg->getUniform("lightColor"), 1.0f, 1.0f, 1.0f);
+		glUniform3f(texProg->getUniform("lightDir"), -0.2f, -1.0f, -0.8f);
+		glUniform1i(texProg->getUniform("flip"), 0);
+		glUniform1i(texProg->getUniform("bp"), 1);
+		drawTrees(Model, texProg, tree_trunk, tree_leaf, false, tex_bark, tex_leaf);
+		texProg->unbind();
+		
+		glDepthMask(GL_FALSE);
+		texProg->bind();
+		glUniformMatrix4fv(texProg->getUniform("P"), 1, GL_FALSE, value_ptr(Projection->topMatrix()));
+		setView(texProg, true);
 		glUniformMatrix4fv(texProg->getUniform("M"), 1, GL_FALSE, value_ptr(Model->topMatrix()));
 		glUniform3f(texProg->getUniform("lightColor"), 1.0f, 1.0f, 1.0f);
 		glUniform3f(texProg->getUniform("lightDir"), -0.2f, -1.0f, -0.8f);
 		glUniform1i(texProg->getUniform("flip"), 1);
 		glUniform1i(texProg->getUniform("bp"), 0);
 		texture1->bind(texProg->getUniform("Texture0"));
-		
 		Model->pushMatrix();	 // skybox sphere
 		Model->scale(vec3(80.0));
 		setModel(texProg, Model);
 		sphere.mesh[0]->draw(texProg);
 		Model->popMatrix();
-		
-		glUniform1i(texProg->getUniform("flip"), 0);
-		glUniform1i(texProg->getUniform("bp"), 1);
-		drawTrees(Model, texProg, tree_trunk, tree_leaf, false, tex_bark, tex_leaf);
-		
 		texProg->unbind();
-
-		//animation update example
-		sTheta = (float)sin(glfwGetTime());
+		glDepthMask(GL_TRUE);
 
 		Projection->popMatrix();
 		
+		sTheta = (float)sin(glfwGetTime());
 		float current = glfwGetTime();
 		time_delta = current - time_last;
 		time_last = current;
