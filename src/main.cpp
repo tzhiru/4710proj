@@ -17,8 +17,6 @@
 #include "Mesh.h"
 #include "MeshDrawer.h"
 #include "Material.h"
-#include "Bezier.h"
-#include "Spline.h"
 
 #define TINYOBJLOADER_IMPLEMENTATION
 #include <tiny_obj_loader/tiny_obj_loader.h>
@@ -62,12 +60,7 @@ public:
 	// camera vars
 	float cam_speed_factor = 10.0f;
 	float cam_sens = 0.1f;
-	
-	// camera tour
-	Spline splinepath[2];
-	bool goCamera = false;
-	bool firstGo = false;
-	
+		
 	// cursor 
 	float lastX = 0;
 	float lastY = 0;
@@ -108,12 +101,6 @@ public:
 		if (key == GLFW_KEY_Z && action == GLFW_RELEASE) {
 			glPolygonMode( GL_FRONT_AND_BACK, GL_FILL );
 		}
-		if (key == GLFW_KEY_G && action == GLFW_PRESS) {
-			if(!firstGo){
-				goCamera = true;
-				firstGo = true;
-			}
-		}
 		if (key == GLFW_KEY_R && action == GLFW_PRESS) {
 			grounded = !grounded;
 		}
@@ -134,30 +121,28 @@ public:
 	
 	void cursorPositionCallback(GLFWwindow *window, double posX, double posY)
 	{
-		if(!goCamera){
-			if(first_pos){
-				lastX = posX;
-				lastY = posY;
-				first_pos = false;
-			}
-			
-			float off_x = posX - lastX;
-			float off_y = posY - lastY;
+		if(first_pos){
 			lastX = posX;
 			lastY = posY;
-			
-			off_x *= cam_sens;
-			off_y *= cam_sens;
-			
-			cam_yaw += off_x;
-			cam_pitch += off_y;
-			
-			if(cam_pitch > 79.5f){ cam_pitch = 79.5f; }
-			if(cam_pitch < -79.5f){ cam_pitch = -79.5f; }
-			
-			vec3 dir = calc_cam_direction(cam_pitch, cam_yaw);
-			center = normalize(dir);
-		}		
+			first_pos = false;
+		}
+		
+		float off_x = posX - lastX;
+		float off_y = posY - lastY;
+		lastX = posX;
+		lastY = posY;
+		
+		off_x *= cam_sens;
+		off_y *= cam_sens;
+		
+		cam_yaw += off_x;
+		cam_pitch += off_y;
+		
+		if(cam_pitch > 79.5f){ cam_pitch = 79.5f; }
+		if(cam_pitch < -79.5f){ cam_pitch = -79.5f; }
+		
+		vec3 dir = calc_cam_direction(cam_pitch, cam_yaw);
+		center = normalize(dir);
 	}
 	
 	void resizeCallback(GLFWwindow *window, int width, int height)
@@ -250,9 +235,6 @@ public:
   		tex_leaf->init();
   		tex_leaf->setUnit(3);
   		tex_leaf->setWrapModes(GL_CLAMP_TO_EDGE, GL_CLAMP_TO_EDGE);
-		
-		splinepath[0] = Spline(glm::vec3(-6,0,5), glm::vec3(-2,10,-30), glm::vec3(1, 10, -5), glm::vec3(2,5,5), 5);
-        splinepath[1] = Spline(glm::vec3(2,5,5), glm::vec3(3, 10, 15), glm::vec3(1, 5, 10), glm::vec3(0,0,5), 5);
 	}
 
 	void initGeom(const std::string& resourceDirectory)
@@ -275,23 +257,6 @@ public:
 		cam_dir.z = sin(radians(yaw)) * cos(radians(pitch));
 		return cam_dir;
 	}
-
-	void updateUsingCameraPath(float frametime)
-	{
-		// tour currently only works once
-		if (goCamera) {
-			center = vec3(0, 0, -1);
-			if(!splinepath[0].isDone()){
-				splinepath[0].update(frametime);
-				eye = splinepath[0].getPosition();
-			}else if(!splinepath[1].isDone()){
-				splinepath[1].update(frametime);
-				eye = splinepath[1].getPosition();
-			}else{
-				goCamera = false;
-			}
-		}
-   	}
 	
 	//directly pass quad for the ground to the GPU
 	void initGround()
@@ -404,7 +369,7 @@ public:
 		glUniform3f(shader->getUniform("lightDir"), -0.8f, -1.0f, -0.5f);
 	}
 		
-	void render(float frametime) {
+	void render() {
 		// Get current frame buffer size.
 		int width, height;
 		glfwGetFramebufferSize(windowManager->getHandle(), &width, &height);
@@ -423,8 +388,6 @@ public:
 		// Apply perspective projection.
 		Projection->pushMatrix();
 		Projection->perspective(45.0f, aspect, 0.01f, 100.0f);
-		
-		updateUsingCameraPath(frametime);
 
 		// Draw the scene
 		prog->bind();
@@ -525,27 +488,11 @@ int main(int argc, char *argv[])
 	application->init(resourceDir);
 	application->initGeom(resourceDir);
 
-	auto lastTime = chrono::high_resolution_clock::now();
 	// Loop until the user closes the window.
 	while (! glfwWindowShouldClose(windowManager->getHandle()))
 	{
-		// save current time for next frame
-		auto nextLastTime = chrono::high_resolution_clock::now();
-
-		// get time since last frame
-		float deltaTime =
-			chrono::duration_cast<std::chrono::microseconds>(
-				chrono::high_resolution_clock::now() - lastTime)
-				.count();
-		// convert microseconds (weird) to seconds (less weird)
-		deltaTime *= 0.000001;
-
-		// reset lastTime so that we can calculate the deltaTime
-		// on the next frame
-		lastTime = nextLastTime;
-
 		// Render scene.
-		application->render(deltaTime);
+		application->render();
 		// Swap front and back buffers.
 		glfwSwapBuffers(windowManager->getHandle());
 		// Poll for and process events.
