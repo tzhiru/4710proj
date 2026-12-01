@@ -75,9 +75,9 @@ public:
 	// misc
 	float sTheta = 0; // animation time
 	
-	//Block fore = Block(vec3(BLOCKSIZE, -1.4f, 10.0f), 1);
-	Block fore = Block(vec3(0, -1.4f, 0), 1);
-	Block back = Block(vec3(-BLOCKSIZE, -1.4f, 10.0f), 2);
+	Block fore = Block(vec3(BLOCKSIZE, -1.4f, BLOCKSIZE), 1);
+	//Block fore = Block(vec3(0, -1.4f, 0), 1);
+	Block back = Block(vec3(BLOCKSIZE, -1.4f, -BLOCKSIZE), 2);
 	
 	// int window_width = 640;
 	// int window_height = 480;
@@ -381,10 +381,10 @@ public:
 	
 	void checkPosition(){
 		if(eye.z <= -BLOCKSIZE){
-			blockForward();
+			blockBackward();
 			eye.z = 0.0f;
 		}else if (eye.z >= BLOCKSIZE){
-			blockBackward();
+			blockForward();
 			eye.z = 0.0f;
 		}
 	}
@@ -392,13 +392,13 @@ public:
 	void blockForward(){
 		fore.setPos(back.getPos());
 		back = fore;
-		fore = Block(vec3(BLOCKSIZE, -1.4f, 10.0f), rand() % 7);
+		fore = Block(vec3(BLOCKSIZE, -1.4f, BLOCKSIZE), rand() % 7);
 	}
 	
 	void blockBackward(){
 		back.setPos(fore.getPos());
 		fore = back;
-		back = Block(vec3(-BLOCKSIZE, -1.4f, 10.0f), rand() % 7);
+		back = Block(vec3(BLOCKSIZE, -1.4f, -BLOCKSIZE), rand() % 7);
 	}
 	
 	void render() {
@@ -430,7 +430,7 @@ public:
 		
 		// Blocks
 		fore.draw(Model, prog, cube);
-		//back.draw(Model, prog, tower);
+		back.draw(Model, prog, cube);
 
 		//drawCommTower(Model, prog, comm, sTheta);
 		//drawTower(Model, prog, tower, vec3(5.0f, -1.4f, 6.0f));
