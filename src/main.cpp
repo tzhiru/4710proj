@@ -75,9 +75,11 @@ public:
 	// misc
 	float sTheta = 0; // animation time
 	
-	Block fore = Block(vec3(BLOCKSIZE, -1.4f, BLOCKSIZE), 1);
-	//Block fore = Block(vec3(0, -1.4f, 0), 1);
-	Block back = Block(vec3(BLOCKSIZE, -1.4f, -BLOCKSIZE), 2);
+	vec3 forePos = vec3(BLOCKSIZE/2, -1.4, BLOCKSIZE/2);
+	vec3 backPos = vec3(BLOCKSIZE/2, -1.4, -BLOCKSIZE/2);
+	
+	Block fore = Block(forePos, 1);
+	Block back = Block(backPos, 2);
 	
 	// int window_width = 640;
 	// int window_height = 480;
@@ -392,13 +394,13 @@ public:
 	void blockForward(){
 		fore.setPos(back.getPos());
 		back = fore;
-		fore = Block(vec3(BLOCKSIZE, -1.4f, BLOCKSIZE), rand() % 7);
+		fore = Block(forePos, rand() % 7);
 	}
 	
 	void blockBackward(){
 		back.setPos(fore.getPos());
 		fore = back;
-		back = Block(vec3(BLOCKSIZE, -1.4f, -BLOCKSIZE), rand() % 7);
+		back = Block(backPos, rand() % 7);
 	}
 	
 	void render() {
