@@ -1,5 +1,23 @@
 #include "MeshDrawer.h"
 
+void drawCube(
+	std::shared_ptr<MatrixStack> Model, 
+	std::shared_ptr<Program> prog, 
+	Mesh cube,
+	glm::vec3 pos,
+	int scaler, 
+	int t
+	){
+	SetMaterial(prog, t);
+	glm::vec3 scale = glm::vec3(1.0f * scaler, 0.5f, 1.0f * scaler);
+	Model->pushMatrix();
+	Model->translate(pos);
+	Model->scale(scale);
+	setModel(prog, Model);
+	cube.draw_all(prog);
+	Model->popMatrix();
+}
+
 void drawTower(
 	std::shared_ptr<MatrixStack> Model, 
 	std::shared_ptr<Program> prog, 

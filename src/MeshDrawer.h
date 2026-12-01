@@ -12,6 +12,15 @@
 
 #define PI 3.14159265358979323846
 
+void drawCube(
+	std::shared_ptr<MatrixStack> Model, 
+	std::shared_ptr<Program> prog, 
+	Mesh cube,
+	glm::vec3 pos,
+	int scaler,
+	int t
+	);
+
 void drawTower(
 	std::shared_ptr<MatrixStack> Model, 
 	std::shared_ptr<Program> prog, 

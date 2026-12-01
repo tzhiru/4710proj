@@ -9,6 +9,7 @@
 #include "Program.h"
 
 #include <cstdlib>
+#define BLOCKSIZE 20
 
 class Block {
 	

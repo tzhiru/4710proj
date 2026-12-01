@@ -5,7 +5,7 @@ void Block::draw(
 	std::shared_ptr<Program> prog, 
 	Mesh mesh
 ){
-	drawTower(Model, prog, mesh, pos, temp);
+	drawCube(Model, prog, mesh, pos, BLOCKSIZE, temp);
 }
 
 void Block::setPos(glm::vec3 newPos){

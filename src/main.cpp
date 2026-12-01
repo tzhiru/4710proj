@@ -7,6 +7,8 @@
 #include <iostream>
 #include <glad/glad.h>
 #include <chrono>
+#include <ctime>
+#include <cstdlib>
 
 #include "GLSL.h"
 #include "Program.h"
@@ -26,7 +28,6 @@
 #include <glm/gtc/matrix_transform.hpp>
 
 #define PI 3.14159265358979323846
-#define BLOCKSIZE 10
 
 using namespace std;
 using namespace glm;
@@ -39,7 +40,7 @@ public:
 	WindowManager * windowManager = nullptr;
 
 	std::shared_ptr<Program> prog, texProg, shadow;
-	Mesh comm, tower, sign, sphere, tree_trunk, tree_leaf;
+	Mesh cube, comm, tower, sign, sphere, tree_trunk, tree_leaf;
 
 	//global data for ground plane - direct load constant defined CPU data to GPU (not obj)
 	GLuint GrndBuffObj, GrndNorBuffObj, GrndTexBuffObj, GIndxBuffObj;
@@ -51,7 +52,7 @@ public:
 	vec3 lightDirection = vec3(-0.2f, -1.0f, 0.8f);
 
 	// camera
-	vec3 eye = vec3(0.0f, 0.0f, 3.0f); // position
+	vec3 eye = vec3(0.0f, 0.0f, 0.0f); // position
 	vec3 center = vec3(0.0f, 0.0f, -1.0f); // "target" / front
 	vec3 up = vec3(0.0f, 1.0f, 0.0f); // right axis
 	float cam_pitch = 0.0f; // phi
@@ -74,7 +75,8 @@ public:
 	// misc
 	float sTheta = 0; // animation time
 	
-	Block fore = Block(vec3(BLOCKSIZE, -1.4f, 10.0f), 1);
+	//Block fore = Block(vec3(BLOCKSIZE, -1.4f, 10.0f), 1);
+	Block fore = Block(vec3(0, -1.4f, 0), 1);
 	Block back = Block(vec3(-BLOCKSIZE, -1.4f, 10.0f), 2);
 	
 	// int window_width = 640;
@@ -246,6 +248,7 @@ public:
 
 	void initGeom(const std::string& resourceDirectory)
 	{
+		cube.load(resourceDirectory, "/cube.obj");
 		sphere.load(resourceDirectory, "/sphereWTex.obj");
 		comm.load(resourceDirectory, "/comm.obj");
 		sign.load(resourceDirectory, "/stop.obj");
@@ -389,13 +392,13 @@ public:
 	void blockForward(){
 		fore.setPos(back.getPos());
 		back = fore;
-		fore = Block(vec3(BLOCKSIZE, -1.4f, 10.0f), 3);
+		fore = Block(vec3(BLOCKSIZE, -1.4f, 10.0f), rand() % 7);
 	}
 	
 	void blockBackward(){
 		back.setPos(fore.getPos());
 		fore = back;
-		back = Block(vec3(-BLOCKSIZE, -1.4f, 10.0f), 3);
+		back = Block(vec3(-BLOCKSIZE, -1.4f, 10.0f), rand() % 7);
 	}
 	
 	void render() {
@@ -426,8 +429,8 @@ public:
 		glUniform3f(prog->getUniform("lightColor"), 1.0f, 1.0f, 1.0f);
 		
 		// Blocks
-		// fore.draw(Model, prog, tower);
-		// back.draw(Model, prog, tower);
+		fore.draw(Model, prog, cube);
+		//back.draw(Model, prog, tower);
 
 		//drawCommTower(Model, prog, comm, sTheta);
 		//drawTower(Model, prog, tower, vec3(5.0f, -1.4f, 6.0f));
@@ -500,6 +503,8 @@ int main(int argc, char *argv[])
 {
 	// Where the resources are loaded from
 	std::string resourceDir = "../resources";
+	
+	srand(time(0));
 
 	if (argc >= 2)
 	{
