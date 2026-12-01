@@ -12,6 +12,14 @@
 
 #define PI 3.14159265358979323846
 
+void drawTower(
+	std::shared_ptr<MatrixStack> Model, 
+	std::shared_ptr<Program> prog, 
+	Mesh tower,
+	glm::vec3 pos,
+	int t
+	);
+
 void drawCommTower(
 	std::shared_ptr<MatrixStack>, 
 	std::shared_ptr<Program>,
@@ -19,7 +27,7 @@ void drawCommTower(
 	float
 	);
 	
-void drawTower(
+void drawTowers(
 	std::shared_ptr<MatrixStack> Model, 
 	std::shared_ptr<Program> prog, 
 	Mesh tower

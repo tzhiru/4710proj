@@ -17,6 +17,7 @@
 #include "Mesh.h"
 #include "MeshDrawer.h"
 #include "Material.h"
+#include "Block.h"
 
 #define TINYOBJLOADER_IMPLEMENTATION
 #include <tiny_obj_loader/tiny_obj_loader.h>
@@ -25,6 +26,7 @@
 #include <glm/gtc/matrix_transform.hpp>
 
 #define PI 3.14159265358979323846
+#define BLOCKSIZE 10
 
 using namespace std;
 using namespace glm;
@@ -58,7 +60,7 @@ public:
 	bool grounded = true;
 	
 	// camera vars
-	float cam_speed_factor = 10.0f;
+	float cam_speed_factor = 15.0f;
 	float cam_sens = 0.1f;
 		
 	// cursor 
@@ -71,6 +73,9 @@ public:
 	
 	// misc
 	float sTheta = 0; // animation time
+	
+	Block fore = Block(vec3(BLOCKSIZE, -1.4f, 10.0f), 1);
+	Block back = Block(vec3(-BLOCKSIZE, -1.4f, 10.0f), 2);
 	
 	// int window_width = 640;
 	// int window_height = 480;
@@ -107,6 +112,8 @@ public:
 		if(grounded){
 			eye[1] = 0.0f; // keep on y-axis
 		}
+		cout << "Eye position: " << eye.x << " " << eye.y << " "  << eye.z << " " << endl;
+		checkPosition();
 	}
 
 	void mouseCallback(GLFWwindow *window, int button, int action, int mods)
@@ -368,7 +375,29 @@ public:
 	void setLightDir(shared_ptr<Program> shader){
 		glUniform3f(shader->getUniform("lightDir"), -0.8f, -1.0f, -0.5f);
 	}
-		
+	
+	void checkPosition(){
+		if(eye.z <= -BLOCKSIZE){
+			blockForward();
+			eye.z = 0.0f;
+		}else if (eye.z >= BLOCKSIZE){
+			blockBackward();
+			eye.z = 0.0f;
+		}
+	}
+	
+	void blockForward(){
+		fore.setPos(back.getPos());
+		back = fore;
+		fore = Block(vec3(BLOCKSIZE, -1.4f, 10.0f), 3);
+	}
+	
+	void blockBackward(){
+		back.setPos(fore.getPos());
+		fore = back;
+		back = Block(vec3(-BLOCKSIZE, -1.4f, 10.0f), 3);
+	}
+	
 	void render() {
 		// Get current frame buffer size.
 		int width, height;
@@ -396,22 +425,24 @@ public:
 		setLightDir(prog);
 		glUniform3f(prog->getUniform("lightColor"), 1.0f, 1.0f, 1.0f);
 		
-		drawCommTower(Model, prog, comm, sTheta);
-		drawTower(Model, prog, tower);
-		drawSign(Model, prog, sign);
+		// Blocks
+		// fore.draw(Model, prog, tower);
+		// back.draw(Model, prog, tower);
+
+		//drawCommTower(Model, prog, comm, sTheta);
+		//drawTower(Model, prog, tower, vec3(5.0f, -1.4f, 6.0f));
+		//drawSign(Model, prog, sign);
 
 		prog->unbind();
 		
 		// shadow shader
-		shadow->bind();
-		glUniformMatrix4fv(shadow->getUniform("P"), 1, GL_FALSE, value_ptr(Projection->topMatrix()));
-		setView(shadow, false);
+		// shadow->bind();
+		// glUniformMatrix4fv(shadow->getUniform("P"), 1, GL_FALSE, value_ptr(Projection->topMatrix()));
+		// setView(shadow, false);
+		//drawTrees(Model, texProg, tree_trunk, tree_leaf, true, tex_bark, tex_leaf);
+		// shadow->unbind();
 		
-		drawTrees(Model, texProg, tree_trunk, tree_leaf, true, tex_bark, tex_leaf);
-
-		shadow->unbind();
-		
-		//switch shaders to the texture mapping shader and draw the ground
+		// ground
 		texProg->bind();
 		glUniformMatrix4fv(texProg->getUniform("P"), 1, GL_FALSE, value_ptr(Projection->topMatrix()));
 		setView(texProg, false);
@@ -423,6 +454,7 @@ public:
 		drawGround(texProg);		
 		texProg->unbind();
 		
+		// textured trees
 		texProg->bind();
 		glUniformMatrix4fv(texProg->getUniform("P"), 1, GL_FALSE, value_ptr(Projection->topMatrix()));
 		setView(texProg, false);
@@ -431,26 +463,28 @@ public:
 		glUniform3f(texProg->getUniform("lightDir"), -0.2f, -1.0f, -0.8f);
 		glUniform1i(texProg->getUniform("flip"), 0);
 		glUniform1i(texProg->getUniform("bp"), 1);
+		
 		drawTrees(Model, texProg, tree_trunk, tree_leaf, false, tex_bark, tex_leaf);
+		
 		texProg->unbind();
 		
-		glDepthMask(GL_FALSE);
-		texProg->bind();
-		glUniformMatrix4fv(texProg->getUniform("P"), 1, GL_FALSE, value_ptr(Projection->topMatrix()));
-		setView(texProg, true);
-		glUniformMatrix4fv(texProg->getUniform("M"), 1, GL_FALSE, value_ptr(Model->topMatrix()));
-		glUniform3f(texProg->getUniform("lightColor"), 1.0f, 1.0f, 1.0f);
-		glUniform3f(texProg->getUniform("lightDir"), -0.2f, -1.0f, -0.8f);
-		glUniform1i(texProg->getUniform("flip"), 1);
-		glUniform1i(texProg->getUniform("bp"), 0);
-		texture1->bind(texProg->getUniform("Texture0"));
-		Model->pushMatrix();	 // skybox sphere
-		Model->scale(vec3(90.0));
-		setModel(texProg, Model);
-		sphere.mesh[0]->draw(texProg);
-		Model->popMatrix();
-		texProg->unbind();
-		glDepthMask(GL_TRUE);
+		// glDepthMask(GL_FALSE);
+		// texProg->bind();
+		// glUniformMatrix4fv(texProg->getUniform("P"), 1, GL_FALSE, value_ptr(Projection->topMatrix()));
+		// setView(texProg, true);
+		// glUniformMatrix4fv(texProg->getUniform("M"), 1, GL_FALSE, value_ptr(Model->topMatrix()));
+		// glUniform3f(texProg->getUniform("lightColor"), 1.0f, 1.0f, 1.0f);
+		// glUniform3f(texProg->getUniform("lightDir"), -0.2f, -1.0f, -0.8f);
+		// glUniform1i(texProg->getUniform("flip"), 1);
+		// glUniform1i(texProg->getUniform("bp"), 0);
+		// texture1->bind(texProg->getUniform("Texture0"));
+		// Model->pushMatrix();	 // skybox sphere
+		// Model->scale(vec3(90.0));
+		// setModel(texProg, Model);
+		// sphere.mesh[0]->draw(texProg);
+		// Model->popMatrix();
+		// texProg->unbind();
+		// glDepthMask(GL_TRUE);
 
 		Projection->popMatrix();
 		

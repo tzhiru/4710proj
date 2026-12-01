@@ -1,5 +1,24 @@
 #include "MeshDrawer.h"
 
+void drawTower(
+	std::shared_ptr<MatrixStack> Model, 
+	std::shared_ptr<Program> prog, 
+	Mesh tower,
+	glm::vec3 pos,
+	int t
+	){
+	SetMaterial(prog, t);
+	Model->pushMatrix();
+	float t_scale = tower.get_scale() * 12.0f;
+	Model->pushMatrix();
+	Model->rotate((float)PI/2, glm::vec3(0, 1, 0));
+	Model->translate(pos);
+	Model->scale(glm::vec3(t_scale));
+	setModel(prog, Model);
+	tower.draw_all(prog);
+	Model->popMatrix();
+}
+
 void drawCommTower(
 	std::shared_ptr<MatrixStack> Model, 
 	std::shared_ptr<Program> prog, 
@@ -39,7 +58,7 @@ void drawCommTower(
 	Model->popMatrix(); // end comm towers
 }
 
-void drawTower(
+void drawTowers(
 	std::shared_ptr<MatrixStack> Model, 
 	std::shared_ptr<Program> prog, 
 	Mesh tower
