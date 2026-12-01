@@ -7,15 +7,18 @@
 #include "MeshDrawer.h"
 #include "Shape.h"
 #include "Program.h"
+#include "Texture.h"
 
 #include <cstdlib>
+#include <ctime>
+#include <iostream>
+
 #define BLOCKSIZE 10
 
 class Block {
 	
 public: 
 
-	glm::vec3 pos = glm::vec3(0);
 	int temp;
 	
 	Block(glm::vec3 coords, int t){
@@ -29,8 +32,14 @@ public:
 	void draw(
 		std::shared_ptr<MatrixStack> Model, 
 		std::shared_ptr<Program> prog, 
-		Mesh mesh
+		std::vector<Mesh> meshes,
+		std::vector<std::shared_ptr<Texture>> textures
 	);
+
+private:
+	int seed = rand();
+	glm::vec3 pos = glm::vec3(0);
+	float randFloat(float divisor = 1.0f);
 
 };
 

@@ -40,6 +40,10 @@ public:
 	WindowManager * windowManager = nullptr;
 
 	std::shared_ptr<Program> prog, texProg, shadow;
+	
+	vector<Mesh> meshes;
+	vector<shared_ptr<Texture>> textures;
+	
 	Mesh cube, comm, tower, sign, sphere, tree_trunk, tree_leaf;
 
 	//global data for ground plane - direct load constant defined CPU data to GPU (not obj)
@@ -52,7 +56,7 @@ public:
 	vec3 lightDirection = vec3(-0.2f, -1.0f, 0.8f);
 
 	// camera
-	vec3 eye = vec3(0.0f, 0.0f, 0.0f); // position
+	vec3 eye = vec3(0.0f, 0.0f, 0.0f); // (starting) position
 	vec3 center = vec3(0.0f, 0.0f, -1.0f); // "target" / front
 	vec3 up = vec3(0.0f, 1.0f, 0.0f); // right axis
 	float cam_pitch = 0.0f; // phi
@@ -246,6 +250,9 @@ public:
   		tex_leaf->init();
   		tex_leaf->setUnit(3);
   		tex_leaf->setWrapModes(GL_CLAMP_TO_EDGE, GL_CLAMP_TO_EDGE);
+		
+		textures.push_back(tex_bark);
+		textures.push_back(tex_leaf);
 	}
 
 	void initGeom(const std::string& resourceDirectory)
@@ -257,6 +264,10 @@ public:
 		tower.load(resourceDirectory, "/tower.obj");
 		tree_trunk.load(resourceDirectory, "/maple_stem.obj");
 		tree_leaf.load(resourceDirectory, "/maple_leaves.obj");
+		
+		meshes.push_back(cube);
+		meshes.push_back(tree_trunk);
+		meshes.push_back(tree_leaf);
 		
 		initGround();
 	}
@@ -430,10 +441,6 @@ public:
 		setLightDir(prog);
 		glUniform3f(prog->getUniform("lightColor"), 1.0f, 1.0f, 1.0f);
 		
-		// Blocks
-		fore.draw(Model, prog, cube);
-		back.draw(Model, prog, cube);
-
 		//drawCommTower(Model, prog, comm, sTheta);
 		//drawTower(Model, prog, tower, vec3(5.0f, -1.4f, 6.0f));
 		//drawSign(Model, prog, sign);
@@ -459,7 +466,6 @@ public:
 		drawGround(texProg);		
 		texProg->unbind();
 		
-		// textured trees
 		texProg->bind();
 		glUniformMatrix4fv(texProg->getUniform("P"), 1, GL_FALSE, value_ptr(Projection->topMatrix()));
 		setView(texProg, false);
@@ -468,9 +474,9 @@ public:
 		glUniform3f(texProg->getUniform("lightDir"), -0.2f, -1.0f, -0.8f);
 		glUniform1i(texProg->getUniform("flip"), 0);
 		glUniform1i(texProg->getUniform("bp"), 1);
-		
-		drawTrees(Model, texProg, tree_trunk, tree_leaf, false, tex_bark, tex_leaf);
-		
+		//drawTrees(Model, texProg, tree_trunk, tree_leaf, false, tex_bark, tex_leaf);
+		fore.draw(Model, texProg, meshes, textures);
+		back.draw(Model, texProg, meshes, textures);
 		texProg->unbind();
 		
 		// glDepthMask(GL_FALSE);
