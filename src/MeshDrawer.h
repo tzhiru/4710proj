@@ -12,6 +12,17 @@
 
 #define PI 3.14159265358979323846
 
+void drawRock(
+	std::shared_ptr<MatrixStack> Model, 
+	std::shared_ptr<Program> prog, 
+	Mesh rock,
+	std::shared_ptr<Texture> texture,
+	glm::vec3 pos,
+	float scaler,
+	int rot,
+	int index
+	);
+
 void drawCube(
 	std::shared_ptr<MatrixStack> Model, 
 	std::shared_ptr<Program> prog, 
@@ -19,27 +30,6 @@ void drawCube(
 	glm::vec3 pos,
 	int scaler,
 	int t
-	);
-
-void drawTower(
-	std::shared_ptr<MatrixStack> Model, 
-	std::shared_ptr<Program> prog, 
-	Mesh tower,
-	glm::vec3 pos,
-	int t
-	);
-
-void drawCommTower(
-	std::shared_ptr<MatrixStack>, 
-	std::shared_ptr<Program>,
-	Mesh,
-	float
-	);
-	
-void drawTowers(
-	std::shared_ptr<MatrixStack> Model, 
-	std::shared_ptr<Program> prog, 
-	Mesh tower
 	);
 
 void drawSign(

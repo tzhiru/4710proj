@@ -58,6 +58,7 @@ private:
 	int temp;
 	glm::vec3 pos = glm::vec3(0);
 	int biome = 0;
+	bool setBiome = false;
 	
 	void drawUnTex(
 		std::shared_ptr<MatrixStack> Model, 

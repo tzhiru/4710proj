@@ -44,14 +44,14 @@ public:
 	vector<Mesh> meshes;
 	vector<shared_ptr<Texture>> textures;
 	
-	Mesh cube, comm, tower, sign, sphere, tree_trunk, tree_leaf;
+	Mesh cube, comm, tower, sign, sphere, tree_trunk, tree_leaf, rock;
 
 	//global data for ground plane - direct load constant defined CPU data to GPU (not obj)
 	GLuint GrndBuffObj, GrndNorBuffObj, GrndTexBuffObj, GIndxBuffObj;
 	int g_GiboLen;
 	GLuint GroundVertexArrayID;
 	
-	shared_ptr<Texture> texture0, texture1, tex_bark, tex_leaf;
+	shared_ptr<Texture> tex_ground, tex_sky, tex_bark, tex_leaf, tex_rock;
 	
 	vec3 lightDirection = vec3(-0.2f, -1.0f, 0.8f);
 
@@ -79,11 +79,16 @@ public:
 	// misc
 	float sTheta = 0; // animation time
 	
-	vec3 forePos = vec3(BLOCKSIZE/2, -1.4, BLOCKSIZE/2);
-	vec3 backPos = vec3(BLOCKSIZE/2, -1.4, -BLOCKSIZE/2);
+	vec3 forePos = vec3(BLOCKSIZE/2, -1.4f, BLOCKSIZE/2);
+	vec3 backPos = vec3(BLOCKSIZE/2, -1.4f, -BLOCKSIZE/2);
+	vec3 forePos2 = vec3(BLOCKSIZE/2, -1.4f, BLOCKSIZE*3/2);
+	vec3 backPos2 = vec3(BLOCKSIZE/2, -1.4f, -BLOCKSIZE*3/2);
 
 	Block fore = Block(forePos, 1);
 	Block back = Block(backPos, 2);
+	Block fore2 = Block(forePos2, 3);
+	Block back2 = Block(backPos2, 4);
+	
 	int biome = 50;
 	int biome_increment = 10;
 	
@@ -228,20 +233,19 @@ public:
 		shadow->addAttribute("vertNor");
 
 		//read in and load the texture
-		texture0 = make_shared<Texture>();
-  		texture0->setFilename(resourceDirectory + "/textures/ground19.jpg");
-  		texture0->init();
-  		texture0->setUnit(0);
-  		texture0->setWrapModes(GL_MIRRORED_REPEAT, GL_MIRRORED_REPEAT);
+		tex_ground = make_shared<Texture>();
+  		tex_ground->setFilename(resourceDirectory + "/textures/ground19.jpg");
+  		tex_ground->init();
+  		tex_ground->setUnit(0);
+  		tex_ground->setWrapModes(GL_MIRRORED_REPEAT, GL_MIRRORED_REPEAT);
 		
-		texture1 = make_shared<Texture>();
-  		texture1->setFilename(resourceDirectory + "/textures/fog.jpg");
-  		texture1->init();
-  		texture1->setUnit(1);
-  		texture1->setWrapModes(GL_CLAMP_TO_EDGE, GL_CLAMP_TO_EDGE);
+		tex_sky = make_shared<Texture>();
+  		tex_sky->setFilename(resourceDirectory + "/textures/fog.jpg");
+  		tex_sky->init();
+  		tex_sky->setUnit(1);
+  		tex_sky->setWrapModes(GL_CLAMP_TO_EDGE, GL_CLAMP_TO_EDGE);
 		
 		tex_bark = make_shared<Texture>();
-  		//tex_bark->setFilename(resourceDirectory + "/textures/maple_bark.png");
 		tex_bark->setFilename(resourceDirectory + "/textures/bark.jpg");
   		tex_bark->init();
   		tex_bark->setUnit(2);
@@ -253,8 +257,15 @@ public:
   		tex_leaf->setUnit(3);
   		tex_leaf->setWrapModes(GL_CLAMP_TO_EDGE, GL_CLAMP_TO_EDGE);
 		
-		textures.push_back(tex_bark);
-		textures.push_back(tex_leaf);
+		tex_rock = make_shared<Texture>();
+  		tex_rock->setFilename(resourceDirectory + "/textures/mountainrock.jpg");
+  		tex_rock->init();
+  		tex_rock->setUnit(4);
+  		tex_rock->setWrapModes(GL_REPEAT, GL_REPEAT);
+		
+		textures.push_back(tex_bark); // 0
+		textures.push_back(tex_leaf); // 1
+		textures.push_back(tex_rock); // 2
 	}
 
 	void initGeom(const std::string& resourceDirectory)
@@ -266,10 +277,11 @@ public:
 		tower.load(resourceDirectory, "/tower.obj");
 		tree_trunk.load(resourceDirectory, "/maple_stem.obj");
 		tree_leaf.load(resourceDirectory, "/maple_leaves.obj");
-		
-		meshes.push_back(cube);
-		meshes.push_back(tree_trunk);
-		meshes.push_back(tree_leaf);
+		rock.load(resourceDirectory, "/rock.obj");
+		meshes.push_back(cube); 		// 0
+		meshes.push_back(tree_trunk); 	// 1 
+		meshes.push_back(tree_leaf); 	// 2
+		meshes.push_back(rock);		 	// 3
 		
 		initGround();
 	}
@@ -279,6 +291,10 @@ public:
 		back.meshes = meshes;
 		fore.textures = textures;
 		back.textures = textures;
+		fore2.meshes = meshes;
+		back2.meshes = meshes;
+		fore2.textures = textures;
+		back2.textures = textures;
 	}
 	
 	vec3 calc_cam_direction(float pitch, float yaw)
@@ -350,7 +366,7 @@ public:
 	{
      	curS->bind();
      	glBindVertexArray(GroundVertexArrayID);
-     	texture0->bind(curS->getUniform("Texture0"));
+     	tex_ground->bind(curS->getUniform("Texture0"));
 		//draw the ground plane 
   		SetModel(vec3(0, -1, 0), 0, 0, 1, curS);
   		glEnableVertexAttribArray(0);
@@ -400,7 +416,7 @@ public:
 	void setLightDir(shared_ptr<Program> shader){
 		glUniform3f(shader->getUniform("lightDir"), -0.8f, -1.0f, -0.5f);
 	}
-	
+		
 	void checkPosition(){
 		if(eye.z <= -BLOCKSIZE){
 			blockBackward();
@@ -414,17 +430,25 @@ public:
 	void blockForward(){
 		biome += biome_increment;
 		cout << "Block forward. Biome: " << biome << endl;
-		fore.setPos(back.getPos());
+		back.setPos(backPos2);
+		fore.setPos(backPos);
+		fore2.setPos(forePos);
+		back2 = back;
 		back = fore;
-		fore = Block(forePos, rand() % 7, meshes, textures);
+		fore = fore2;
+		fore2 = Block(forePos2, rand() % 7, meshes, textures);
 	}
 	
 	void blockBackward(){
 		biome -= biome_increment;
 		cout << "Block backward. Biome: " << biome << endl;
-		back.setPos(fore.getPos());
+		fore.setPos(forePos2);
+		back.setPos(forePos);
+		back2.setPos(backPos);
+		fore2 = fore;
 		fore = back;
-		back = Block(backPos, rand() % 7, meshes, textures);
+		back = back2;
+		back2 = Block(backPos2, rand() % 7, meshes, textures);
 	}
 	
 	void render() {
@@ -456,6 +480,8 @@ public:
 		
 		fore.draw(Model, prog, 1, biome);
 		back.draw(Model, prog, 1, biome);
+		fore2.draw(Model, prog, 1, biome);
+		back2.draw(Model, prog, 1, biome);
 		
 		//drawCommTower(Model, prog, comm, sTheta);
 		//drawTower(Model, prog, tower, vec3(5.0f, -1.4f, 6.0f));
@@ -493,6 +519,8 @@ public:
 		//drawTrees(Model, texProg, tree_trunk, tree_leaf, false, tex_bark, tex_leaf);
 		fore.draw(Model, texProg, 2, biome);
 		back.draw(Model, texProg, 2, biome);
+		fore2.draw(Model, texProg, 2, biome);
+		back2.draw(Model, texProg, 2, biome);
 		texProg->unbind();
 		
 		glDepthMask(GL_FALSE);
@@ -504,7 +532,7 @@ public:
 		glUniform3f(texProg->getUniform("lightDir"), -0.2f, -1.0f, -0.8f);
 		glUniform1i(texProg->getUniform("flip"), 1);
 		glUniform1i(texProg->getUniform("bp"), 0);
-		texture1->bind(texProg->getUniform("Texture0"));
+		tex_sky->bind(texProg->getUniform("Texture0"));
 		Model->pushMatrix();	 // skybox sphere
 		Model->scale(vec3(90.0));
 		setModel(texProg, Model);

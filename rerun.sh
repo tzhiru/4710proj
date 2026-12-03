@@ -1,0 +1,1 @@
+cd build && cmake --build . && ./debug/p3base.exe

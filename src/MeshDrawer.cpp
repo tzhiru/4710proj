@@ -1,108 +1,42 @@
 #include "MeshDrawer.h"
 
+void drawRock(
+	std::shared_ptr<MatrixStack> Model, 
+	std::shared_ptr<Program> prog, 
+	Mesh rock,
+	std::shared_ptr<Texture> texture,
+	glm::vec3 pos,
+	float scaler,
+	int rot,
+	int index
+	){
+	SetMaterial(prog, 7);
+	texture->bind(prog->getUniform("Texture0"));
+	float scale = rock.get_scale() * scaler;
+	Model->pushMatrix();
+	Model->translate(pos);
+	Model->rotate((float)PI/rot, glm::vec3(0,1,0));
+	Model->scale(glm::vec3(scale));
+	setModel(prog, Model);
+	rock.mesh[index]->draw(prog);
+	Model->popMatrix();
+}
+
 void drawCube(
 	std::shared_ptr<MatrixStack> Model, 
 	std::shared_ptr<Program> prog, 
 	Mesh cube,
 	glm::vec3 pos,
 	int scaler, 
-	int t
+	int mat
 	){
-	SetMaterial(prog, t);
+	SetMaterial(prog, mat);
 	glm::vec3 scale = glm::vec3(1.0f * scaler, 0.5f, 1.0f * scaler);
 	Model->pushMatrix();
 	Model->translate(pos);
 	Model->scale(scale);
 	setModel(prog, Model);
 	cube.draw_all(prog);
-	Model->popMatrix();
-}
-
-void drawTower(
-	std::shared_ptr<MatrixStack> Model, 
-	std::shared_ptr<Program> prog, 
-	Mesh tower,
-	glm::vec3 pos,
-	int t
-	){
-	SetMaterial(prog, t);
-	Model->pushMatrix();
-	float t_scale = tower.get_scale() * 12.0f;
-	Model->pushMatrix();
-	Model->rotate((float)PI/2, glm::vec3(0, 1, 0));
-	Model->translate(pos);
-	Model->scale(glm::vec3(t_scale));
-	setModel(prog, Model);
-	tower.draw_all(prog);
-	Model->popMatrix();
-}
-
-void drawCommTower(
-	std::shared_ptr<MatrixStack> Model, 
-	std::shared_ptr<Program> prog, 
-	Mesh comm,
-	float sTheta
-	){
-	SetMaterial(prog, 6);
-	
-	Model->pushMatrix(); // comm towers
-	glm::vec3 comm_center = comm.get_center();
-	float comm_scale = comm.get_scale() * 12.0f;
-	Model->translate(glm::vec3(-comm_center.x, -0.65f, -comm_center.z - 40));
-	Model->rotate((float)PI, glm::vec3(0, 1, 0));
-	Model->scale(glm::vec3(comm_scale));
-	setModel(prog, Model);
-	
-	for(int i = 0; i < comm.mesh.size(); i++){
-		if (i != 6 && i!= 9){comm.mesh[i]->draw(prog);}
-	}
-	
-	Model->pushMatrix();					// animate dishes on the comm towers
-	Model->translate(glm::vec3(10, 0, -10));
-	Model->rotate(sTheta/4, glm::vec3(0, 1, 0));
-	Model->translate(glm::vec3(-10, 0, 10));
-	setModel(prog, Model);
-	comm.mesh[6]->draw(prog);
-	Model->popMatrix();
-	
-	Model->pushMatrix();
-	Model->translate(glm::vec3(-10, 0, -10));
-	Model->rotate(-sTheta/4, glm::vec3(0, 1, 0));
-	Model->translate(glm::vec3(10, 0, 10));
-	setModel(prog, Model);
-	comm.mesh[9]->draw(prog);
-	Model->popMatrix();
-	
-	Model->popMatrix(); // end comm towers
-}
-
-void drawTowers(
-	std::shared_ptr<MatrixStack> Model, 
-	std::shared_ptr<Program> prog, 
-	Mesh tower
-	){
-	SetMaterial(prog, 5);
-	Model->pushMatrix();
-	glm::vec3 t_center = tower.get_center();
-	float t_scale = tower.get_scale() * 12.0f;
-	for(int i = -5; i < 6; i++){
-		Model->pushMatrix();
-		Model->rotate((float)PI/2, glm::vec3(0, 1, 0));
-		Model->translate(glm::vec3(-t_center.x+(i*13), -1.4f, -t_center.z + 8));
-		Model->scale(glm::vec3(t_scale));
-		setModel(prog, Model);
-		tower.draw_all(prog);
-		Model->popMatrix();
-	}
-	for(int i = -5; i < 6; i++){
-		Model->pushMatrix();
-		Model->rotate(-(float)PI/2, glm::vec3(0, 1, 0));
-		Model->translate(glm::vec3(-t_center.x+(i*13), -1.4f, -t_center.z + 11));
-		Model->scale(glm::vec3(t_scale));
-		setModel(prog, Model);
-		tower.draw_all(prog);
-		Model->popMatrix();
-	}
 	Model->popMatrix();
 }
 

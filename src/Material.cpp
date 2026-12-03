@@ -1,6 +1,11 @@
 #include "Material.h"
 
-//helper function to pass material data to the GPU
+/* 
+Reference: 
+	https://people.eecs.ku.edu/~jrmiller/Courses/672/InClass/3DLighting/MaterialProperties.html
+	Advanced Graphics Programming Using OpenGL, Tom McReynolds and David Blythe, Morgan Kaufmann Publishers, 2005.
+*/
+
 void SetMaterial(std::shared_ptr<Program> curS, int i) {
 
 	switch (i) {
@@ -45,6 +50,12 @@ void SetMaterial(std::shared_ptr<Program> curS, int i) {
 			glUniform3f(curS->getUniform("MatDif"), 0.50754f, 0.50754f, 0.50754f);
 			glUniform3f(curS->getUniform("MatSpec"), 0.508273f, 0.508273f, 0.508273f);
 			glUniform1f(curS->getUniform("MatShine"), 51.2f);
+		break;
+		case 7: // black plastic
+			glUniform3f(curS->getUniform("MatAmb"), 0.0f, 0.0f, 0.0f);
+			glUniform3f(curS->getUniform("MatDif"),  0.01f, 0.01f, 0.01f);
+			glUniform3f(curS->getUniform("MatSpec"), 0.50f, 0.50f, 0.50f);
+			glUniform1f(curS->getUniform("MatShine"), 32.0f);
 		break;
 	}
 }

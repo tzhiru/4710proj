@@ -7,7 +7,10 @@ void Block::draw(
 	int z
 ){
 	srand(seed);
-	biome = z;
+	if(!setBiome){ // set biome indicator if not already (first draw)
+		biome = z;
+		setBiome = true;
+	}
 	if(progflag == 1){ // No texture
 		drawUnTex(Model, prog);
 	}else if(progflag == 2){ // Textured
@@ -24,7 +27,11 @@ void Block::drawTex(
 			
 			if(randInt() <= biome){
 				glm::vec3 tree_pos = glm::vec3(x + randFloat(2), 0.1f, z + randFloat(2));
-				drawTree(Model, prog, tree_pos, meshes[1], meshes[2], textures[0], textures[1], false);
+				if(randInt() >= 30){	
+					drawTree(Model, prog, tree_pos, meshes[1], meshes[2], textures[0], textures[1], false);
+				}else{
+					drawRock(Model, prog, meshes[3], textures[2], glm::vec3(tree_pos.x, -1.05f, tree_pos.z), (3.0 + randFloat()), randInt(0, 16), randInt(0, 31));
+				}
 			}
 		}
 	}
