@@ -20,6 +20,7 @@
 #include "MeshDrawer.h"
 #include "Material.h"
 #include "Block.h"
+#include "Camera.h"
 
 #define TINYOBJLOADER_IMPLEMENTATION
 #include <tiny_obj_loader/tiny_obj_loader.h>
@@ -39,11 +40,11 @@ public:
 
 	WindowManager * windowManager = nullptr;
 
-	std::shared_ptr<Program> prog, texProg, shadow;
+	Camera camera = Camera(vec3(0.0f, 0.0f, 0.0f));
 	
+	std::shared_ptr<Program> prog, texProg, shadow;
 	vector<Mesh> meshes;
 	vector<shared_ptr<Texture>> textures;
-	
 	Mesh cube, comm, tower, sign, sphere, tree_trunk, tree_leaf, rock;
 
 	//global data for ground plane - direct load constant defined CPU data to GPU (not obj)
@@ -56,17 +57,17 @@ public:
 	vec3 lightDirection = vec3(-0.2f, -1.0f, 0.8f);
 
 	// camera
-	vec3 eye = vec3(0.0f, 0.0f, 0.0f); // (starting) position
-	vec3 center = vec3(0.0f, 0.0f, -1.0f); // "target" / front
-	vec3 up = vec3(0.0f, 1.0f, 0.0f); // right axis
-	float cam_pitch = 0.0f; // phi
-	float cam_yaw = -90.0f; // theta
+	// vec3 eye = vec3(0.0f, 0.0f, 0.0f); // (starting) position
+	// vec3 center = vec3(0.0f, 0.0f, -1.0f); // "target" / front
+	// vec3 up = vec3(0.0f, 1.0f, 0.0f); // right axis
+	// float cam_pitch = 0.0f; // phi
+	// float cam_yaw = -90.0f; // theta
 	bool first_pos = true;
 	bool grounded = true;
 	
 	// camera vars
-	float cam_speed_factor = 25.0f;
-	float cam_sens = 0.1f;
+	// float cam_speed_factor = 25.0f;
+	// float cam_sens = 0.1f;
 		
 	// cursor 
 	float lastX = 0;
@@ -96,24 +97,22 @@ public:
 	// int window_height = 480;
 	
 	void keyCallback(GLFWwindow *window, int key, int scancode, int action, int mods)
-	{
-		float camSpeed = cam_speed_factor * time_delta;
-		
+	{	
 		if (key == GLFW_KEY_ESCAPE && action == GLFW_PRESS)
 		{
 			glfwSetWindowShouldClose(window, GL_TRUE);
 		}
 		if (key == GLFW_KEY_A && action == GLFW_PRESS) {
-			eye -= normalize(cross(center, up)) * camSpeed;
+			camera.processKeyboard('A', time_delta);
 		}
 		if (key == GLFW_KEY_D && action == GLFW_PRESS) {
-			eye += normalize(cross(center, up)) * camSpeed;
+			camera.processKeyboard('D', time_delta);
 		}
 		if (key == GLFW_KEY_W && action == GLFW_PRESS) {
-			eye += camSpeed * center;
+			camera.processKeyboard('W', time_delta);
 		}
 		if (key == GLFW_KEY_S && action == GLFW_PRESS) {
-			eye -= camSpeed * center;
+			camera.processKeyboard('S', time_delta);
 		}
 		if (key == GLFW_KEY_Z && action == GLFW_PRESS) {
 			glPolygonMode( GL_FRONT_AND_BACK, GL_LINE );
@@ -125,9 +124,8 @@ public:
 			grounded = !grounded;
 		}
 		if(grounded){
-			eye[1] = 0.0f; // keep on y-axis
+			camera.eye.y = 0.0f; // keep on y-axis
 		}
-		cout << "Eye position: " << eye.x << " " << eye.y << " "  << eye.z << " " << endl;
 		checkPosition();
 	}
 
@@ -147,6 +145,7 @@ public:
 			lastX = posX;
 			lastY = posY;
 			first_pos = false;
+			return;
 		}
 		
 		float off_x = posX - lastX;
@@ -154,17 +153,7 @@ public:
 		lastX = posX;
 		lastY = posY;
 		
-		off_x *= cam_sens;
-		off_y *= cam_sens;
-		
-		cam_yaw += off_x;
-		cam_pitch += off_y;
-		
-		if(cam_pitch > 79.5f){ cam_pitch = 79.5f; }
-		if(cam_pitch < -79.5f){ cam_pitch = -79.5f; }
-		
-		vec3 dir = calc_cam_direction(cam_pitch, cam_yaw);
-		center = normalize(dir);
+		camera.processMouseMovement(off_x, off_y);
 	}
 	
 	void resizeCallback(GLFWwindow *window, int width, int height)
@@ -296,16 +285,7 @@ public:
 		fore2.textures = textures;
 		back2.textures = textures;
 	}
-	
-	vec3 calc_cam_direction(float pitch, float yaw)
-	{
-		vec3 cam_dir;
-		cam_dir.x = (cos(radians(yaw)) * cos(radians(pitch)));
-		cam_dir.y = sin(radians(pitch));
-		cam_dir.z = sin(radians(yaw)) * cos(radians(pitch));
-		return cam_dir;
-	}
-	
+		
 	//directly pass quad for the ground to the GPU
 	void initGround()
 	{
@@ -406,7 +386,7 @@ public:
    	}
 	
 	void setView(shared_ptr<Program> shader, bool follow) {
-		mat4 viewer = lookAt(eye, center + eye, up);
+		mat4 viewer = camera.getViewMatrix();
 		if(follow){
 			viewer = mat4(mat3(viewer));
 		}
@@ -418,12 +398,12 @@ public:
 	}
 		
 	void checkPosition(){
-		if(eye.z <= -BLOCKSIZE){
+		if(camera.eye.z <= -BLOCKSIZE){
 			blockBackward();
-			eye.z = 0.0f;
-		}else if (eye.z >= BLOCKSIZE){
+			camera.eye.z = 0.0f;
+		}else if (camera.eye.z >= BLOCKSIZE){
 			blockForward();
-			eye.z = 0.0f;
+			camera.eye.z = 0.0f;
 		}
 	}
 	
