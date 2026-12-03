@@ -65,7 +65,7 @@ public:
 	bool grounded = true;
 	
 	// camera vars
-	float cam_speed_factor = 15.0f;
+	float cam_speed_factor = 25.0f;
 	float cam_sens = 0.1f;
 		
 	// cursor 
@@ -81,7 +81,7 @@ public:
 	
 	vec3 forePos = vec3(BLOCKSIZE/2, -1.4, BLOCKSIZE/2);
 	vec3 backPos = vec3(BLOCKSIZE/2, -1.4, -BLOCKSIZE/2);
-	
+
 	Block fore = Block(forePos, 1);
 	Block back = Block(backPos, 2);
 	
@@ -272,6 +272,13 @@ public:
 		initGround();
 	}
 	
+	void initBlocks(){
+		fore.meshes = meshes;
+		back.meshes = meshes;
+		fore.textures = textures;
+		back.textures = textures;
+	}
+	
 	vec3 calc_cam_direction(float pitch, float yaw)
 	{
 		vec3 cam_dir;
@@ -405,13 +412,13 @@ public:
 	void blockForward(){
 		fore.setPos(back.getPos());
 		back = fore;
-		fore = Block(forePos, rand() % 7);
+		fore = Block(forePos, rand() % 7, meshes, textures);
 	}
 	
 	void blockBackward(){
 		back.setPos(fore.getPos());
 		fore = back;
-		back = Block(backPos, rand() % 7);
+		back = Block(backPos, rand() % 7, meshes, textures);
 	}
 	
 	void render() {
@@ -440,6 +447,9 @@ public:
 		setView(prog, false);
 		setLightDir(prog);
 		glUniform3f(prog->getUniform("lightColor"), 1.0f, 1.0f, 1.0f);
+		
+		fore.draw(Model, prog);
+		back.draw(Model, prog);
 		
 		//drawCommTower(Model, prog, comm, sTheta);
 		//drawTower(Model, prog, tower, vec3(5.0f, -1.4f, 6.0f));
@@ -475,8 +485,8 @@ public:
 		glUniform1i(texProg->getUniform("flip"), 0);
 		glUniform1i(texProg->getUniform("bp"), 1);
 		//drawTrees(Model, texProg, tree_trunk, tree_leaf, false, tex_bark, tex_leaf);
-		fore.draw(Model, texProg, meshes, textures);
-		back.draw(Model, texProg, meshes, textures);
+		fore.drawTex(Model, texProg);
+		back.drawTex(Model, texProg);
 		texProg->unbind();
 		
 		// glDepthMask(GL_FALSE);
@@ -534,6 +544,9 @@ int main(int argc, char *argv[])
 
 	application->init(resourceDir);
 	application->initGeom(resourceDir);
+	
+	// init starter blocks
+	application->initBlocks();
 
 	// Loop until the user closes the window.
 	while (! glfwWindowShouldClose(windowManager->getHandle()))
