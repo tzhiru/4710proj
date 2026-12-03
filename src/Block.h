@@ -41,15 +41,12 @@ public:
 	
 	void setPos(glm::vec3 newPos);
 	glm::vec3 getPos();
-	
-	void drawTex(
-		std::shared_ptr<MatrixStack> Model, 
-		std::shared_ptr<Program> prog
-	);
-	
+
 	void draw(
 		std::shared_ptr<MatrixStack> Model, 
-		std::shared_ptr<Program> prog
+		std::shared_ptr<Program> prog,
+		int progflag,
+		int z
 	);
 	
 	std::vector<Mesh> meshes; 
@@ -60,8 +57,21 @@ private:
 	int seed = rand();
 	int temp;
 	glm::vec3 pos = glm::vec3(0);
-	float randFloat(float divisor = 1.0f);
+	int biome = 0;
 	
+	void drawUnTex(
+		std::shared_ptr<MatrixStack> Model, 
+		std::shared_ptr<Program> prog
+	);
+
+	void drawTex(
+		std::shared_ptr<MatrixStack> Model, 
+		std::shared_ptr<Program> prog
+	);
+	
+	
+	float randFloat(float divisor = 1.0f);
+	int randInt(int min = 0, int max = 100);
 };
 
 #endif

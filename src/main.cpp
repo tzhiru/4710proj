@@ -84,6 +84,8 @@ public:
 
 	Block fore = Block(forePos, 1);
 	Block back = Block(backPos, 2);
+	int biome = 50;
+	int biome_increment = 10;
 	
 	// int window_width = 640;
 	// int window_height = 480;
@@ -410,12 +412,16 @@ public:
 	}
 	
 	void blockForward(){
+		biome += biome_increment;
+		cout << "Block forward. Biome: " << biome << endl;
 		fore.setPos(back.getPos());
 		back = fore;
 		fore = Block(forePos, rand() % 7, meshes, textures);
 	}
 	
 	void blockBackward(){
+		biome -= biome_increment;
+		cout << "Block backward. Biome: " << biome << endl;
 		back.setPos(fore.getPos());
 		fore = back;
 		back = Block(backPos, rand() % 7, meshes, textures);
@@ -448,8 +454,8 @@ public:
 		setLightDir(prog);
 		glUniform3f(prog->getUniform("lightColor"), 1.0f, 1.0f, 1.0f);
 		
-		fore.draw(Model, prog);
-		back.draw(Model, prog);
+		fore.draw(Model, prog, 1, biome);
+		back.draw(Model, prog, 1, biome);
 		
 		//drawCommTower(Model, prog, comm, sTheta);
 		//drawTower(Model, prog, tower, vec3(5.0f, -1.4f, 6.0f));
@@ -485,27 +491,27 @@ public:
 		glUniform1i(texProg->getUniform("flip"), 0);
 		glUniform1i(texProg->getUniform("bp"), 1);
 		//drawTrees(Model, texProg, tree_trunk, tree_leaf, false, tex_bark, tex_leaf);
-		fore.drawTex(Model, texProg);
-		back.drawTex(Model, texProg);
+		fore.draw(Model, texProg, 2, biome);
+		back.draw(Model, texProg, 2, biome);
 		texProg->unbind();
 		
-		// glDepthMask(GL_FALSE);
-		// texProg->bind();
-		// glUniformMatrix4fv(texProg->getUniform("P"), 1, GL_FALSE, value_ptr(Projection->topMatrix()));
-		// setView(texProg, true);
-		// glUniformMatrix4fv(texProg->getUniform("M"), 1, GL_FALSE, value_ptr(Model->topMatrix()));
-		// glUniform3f(texProg->getUniform("lightColor"), 1.0f, 1.0f, 1.0f);
-		// glUniform3f(texProg->getUniform("lightDir"), -0.2f, -1.0f, -0.8f);
-		// glUniform1i(texProg->getUniform("flip"), 1);
-		// glUniform1i(texProg->getUniform("bp"), 0);
-		// texture1->bind(texProg->getUniform("Texture0"));
-		// Model->pushMatrix();	 // skybox sphere
-		// Model->scale(vec3(90.0));
-		// setModel(texProg, Model);
-		// sphere.mesh[0]->draw(texProg);
-		// Model->popMatrix();
-		// texProg->unbind();
-		// glDepthMask(GL_TRUE);
+		glDepthMask(GL_FALSE);
+		texProg->bind();
+		glUniformMatrix4fv(texProg->getUniform("P"), 1, GL_FALSE, value_ptr(Projection->topMatrix()));
+		setView(texProg, true);
+		glUniformMatrix4fv(texProg->getUniform("M"), 1, GL_FALSE, value_ptr(Model->topMatrix()));
+		glUniform3f(texProg->getUniform("lightColor"), 1.0f, 1.0f, 1.0f);
+		glUniform3f(texProg->getUniform("lightDir"), -0.2f, -1.0f, -0.8f);
+		glUniform1i(texProg->getUniform("flip"), 1);
+		glUniform1i(texProg->getUniform("bp"), 0);
+		texture1->bind(texProg->getUniform("Texture0"));
+		Model->pushMatrix();	 // skybox sphere
+		Model->scale(vec3(90.0));
+		setModel(texProg, Model);
+		sphere.mesh[0]->draw(texProg);
+		Model->popMatrix();
+		texProg->unbind();
+		glDepthMask(GL_TRUE);
 
 		Projection->popMatrix();
 		
