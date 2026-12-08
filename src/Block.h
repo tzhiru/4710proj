@@ -3,17 +3,19 @@
 #ifndef LAB471_BLOCK_H_INCLUDED
 #define LAB471_BLOCK_H_INCLUDED
 
+#include <cstdlib>
+#include <ctime>
+#include <iostream>
+#include <vector>
+
 #include "Mesh.h"
 #include "MeshDrawer.h"
 #include "Shape.h"
 #include "Program.h"
 #include "Texture.h"
 
-#include <cstdlib>
-#include <ctime>
-#include <iostream>
-
-#define BLOCKSIZE 10
+#define BLOCKSIZE 26
+#define BIOMEMAX 100
 
 class Block {
 	
@@ -59,6 +61,8 @@ private:
 	glm::vec3 pos = glm::vec3(0);
 	int biome = 0;
 	bool setBiome = false;
+	bool poisson_init = false;
+	std::vector<glm::vec2> poisson;
 	
 	void drawUnTex(
 		std::shared_ptr<MatrixStack> Model, 
@@ -69,7 +73,8 @@ private:
 		std::shared_ptr<MatrixStack> Model, 
 		std::shared_ptr<Program> prog
 	);
-	
+
+	void initPoisson(int numPoints, float minDist);
 	
 	float randFloat(float divisor = 1.0f);
 	int randInt(int min = 0, int max = 100);

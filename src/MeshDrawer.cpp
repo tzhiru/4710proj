@@ -22,19 +22,37 @@ void drawRock(
 	Model->popMatrix();
 }
 
+void drawTurbine(
+	std::shared_ptr<MatrixStack> Model, 
+	std::shared_ptr<Program> prog, 
+	Mesh mesh,
+	glm::vec3 pos
+	){
+	SetMaterial(prog, 1);
+	float scale = mesh.get_scale();
+	Model->pushMatrix();
+	Model->translate(pos);
+	Model->scale(scale);
+	setModel(prog, Model);
+	for(int i = 1; i < 7; i++){
+		mesh.mesh[i]->draw(prog);
+	}
+	Model->popMatrix();
+}
+
 void drawCube(
 	std::shared_ptr<MatrixStack> Model, 
 	std::shared_ptr<Program> prog, 
 	Mesh cube,
 	glm::vec3 pos,
-	int scaler, 
+	glm::vec3 scaler,
 	int mat
 	){
 	SetMaterial(prog, mat);
-	glm::vec3 scale = glm::vec3(1.0f * scaler, 0.5f, 1.0f * scaler);
+	//glm::vec3 scale = glm::vec3(1.0f * scaler, 0.5f, 1.0f * scaler);
 	Model->pushMatrix();
 	Model->translate(pos);
-	Model->scale(scale);
+	Model->scale(scaler);
 	setModel(prog, Model);
 	cube.draw_all(prog);
 	Model->popMatrix();

@@ -44,7 +44,7 @@ public:
 	vector<Mesh> meshes;
 	vector<shared_ptr<Texture>> textures;
 	
-	Mesh cube, comm, tower, sign, sphere, tree_trunk, tree_leaf, rock;
+	Mesh cube, comm, tower, sign, sphere, tree_trunk, tree_leaf, rock, turbine;
 
 	//global data for ground plane - direct load constant defined CPU data to GPU (not obj)
 	GLuint GrndBuffObj, GrndNorBuffObj, GrndTexBuffObj, GIndxBuffObj;
@@ -89,7 +89,7 @@ public:
 	Block fore2 = Block(forePos2, 3);
 	Block back2 = Block(backPos2, 4);
 	
-	int biome = 50;
+	int biome = 0;
 	int biome_increment = 10;
 	
 	// int window_width = 640;
@@ -278,10 +278,12 @@ public:
 		tree_trunk.load(resourceDirectory, "/maple_stem.obj");
 		tree_leaf.load(resourceDirectory, "/maple_leaves.obj");
 		rock.load(resourceDirectory, "/rock.obj");
+		turbine.load(resourceDirectory, "/turbine.obj");
 		meshes.push_back(cube); 		// 0
 		meshes.push_back(tree_trunk); 	// 1 
 		meshes.push_back(tree_leaf); 	// 2
 		meshes.push_back(rock);		 	// 3
+		meshes.push_back(turbine);
 		
 		initGround();
 	}
@@ -534,7 +536,7 @@ public:
 		glUniform1i(texProg->getUniform("bp"), 0);
 		tex_sky->bind(texProg->getUniform("Texture0"));
 		Model->pushMatrix();	 // skybox sphere
-		Model->scale(vec3(90.0));
+		Model->scale(vec3(30.0));
 		setModel(texProg, Model);
 		sphere.mesh[0]->draw(texProg);
 		Model->popMatrix();
