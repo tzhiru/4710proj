@@ -17,9 +17,11 @@ public:
 	float yaw;
 	float pitch;
 	float speed;
+	float sens;
 	
 	Camera(glm::vec3 startPos) :
-		eye(startPos), yaw(-90.0f), pitch(0.0f), speed(2.5f),
+		eye(startPos), yaw(-90.0f), pitch(0.0f), speed(25.0f),
+		sens(0.1f),
 		center(glm::vec3(0.0f, 0.0f, -1.0f)),
 		worldUp(glm::vec3(0.0f, 1.0f, 0.0f)) {
 		updateCameraVectors();
@@ -45,8 +47,8 @@ public:
 	}
 	
 	void processMouseMovement(float x_offset, float y_offset) {
-		yaw += x_offset;
-		pitch += y_offset;
+		yaw += x_offset * sens;
+		pitch += y_offset * sens;
 		if(pitch > 79.5f){ pitch = 79.5f; }
 		if(pitch < -79.5f){ pitch = -79.5f; }
 		updateCameraVectors();
