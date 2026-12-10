@@ -1,10 +1,15 @@
 #pragma once
 
-#define CITYTEX 3
-#define LASTCITYTEX 5
-
 #define CUBE_MESH 0
 #define TRUNK_MESH 1
 #define LEAF_MESH 2
 #define ROCK_MESH 3
 #define TURBINE_MESH 4
+
+#define TRUNK_TEX 0
+#define LEAF_TEX 1
+#define ROCK_TEX 2
+#define TURBINE_TEX 3
+
+#define CITYTEX 4
+#define LASTCITYTEX 6

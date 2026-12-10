@@ -26,17 +26,30 @@ void drawTurbine(
 	std::shared_ptr<MatrixStack> Model, 
 	std::shared_ptr<Program> prog, 
 	Mesh mesh,
-	glm::vec3 pos
+	glm::vec3 pos,
+	float time
 	){
 	SetMaterial(prog, 1);
-	float scale = mesh.get_scale();
+	float scale = mesh.get_scale() * 3;
 	Model->pushMatrix();
 	Model->translate(pos);
 	Model->scale(scale);
+	Model->translate(glm::vec3(0, -11.5f, 0));
 	setModel(prog, Model);
-	for(int i = 1; i < 7; i++){
+	
+	mesh.mesh[4]->draw(prog);
+	mesh.mesh[5]->draw(prog);
+	
+	Model->pushMatrix();
+	//Model->translate(glm::vec3(10, 0, -10));
+	Model->rotate(time, glm::vec3(0, 0, 1));
+	//Model->translate(glm::vec3(-10, 0, 10));
+	setModel(prog, Model);
+	for(int i = 0; i <= 3; i++){
 		mesh.mesh[i]->draw(prog);
 	}
+	Model->popMatrix();	
+
 	Model->popMatrix();
 }
 

@@ -7,6 +7,7 @@
 void Block::draw(
 	std::shared_ptr<MatrixStack> Model, 
 	std::shared_ptr<Program> prog,
+	float time,
 	int progflag,
 	int z
 ){
@@ -19,16 +20,17 @@ void Block::draw(
 	if(progflag == 1){ // No texture
 		drawUnTex(Model, prog);
 	}else if(progflag == 2){ // Textured
-		drawTex(Model, prog);
+		drawTex(Model, prog, time);
 	}
 }
 
 void Block::drawTex(
 	std::shared_ptr<MatrixStack> Model, 
-	std::shared_ptr<Program> prog
+	std::shared_ptr<Program> prog,
+	float time
 ){
 	//if(biome > 40){
-	if(true){
+	if(false){
 		int road_rad = 3; //+ (biome / 10);
 		int numPoints = 200 - biome;
 		initPoisson(numPoints, 0.00005f);
@@ -44,43 +46,38 @@ void Block::drawTex(
 				SetMaterial(prog, 1);
 				
 				glm::vec3 curr_pos = glm::vec3(pos.x + poisson[i].x, pos.y + height/2, pos.z + poisson[i].y);
-				drawCube(Model, prog, meshes[0], curr_pos, scale, temp);
+				drawCube(Model, prog, meshes[CUBE_MESH], curr_pos, scale, temp);
 			}
 		}
 	}
 	else{
-		
-		// int numPoints = BLOCKSIZE*BLOCKSIZE;
-		// initPoisson(numPoints, -1.0f);
-		// for(int i = 0; i < numPoints; i++){
-			// glm::vec3 tree_pos = glm::vec3(pos.x + poisson[i].x, 0.1f, pos.z + poisson[i].y);
-			// if(randInt() <= biome){
-				// int rand = randInt();
-				// if(rand >= 20){	
-					// drawTree(Model, prog, tree_pos, meshes[1], meshes[2], textures[0], textures[1], false);
-				// }else if (rand >= 10){
-					// drawRock(Model, prog, meshes[3], textures[2], glm::vec3(tree_pos.x, -1.05f, tree_pos.z), (3.0 + randFloat()), randInt(0, 16), randInt(0, 31));
-				// }
-			// }
-		
-		//bool turbines = (randInt() >= biome) ? true : false;
+		textures[TURBINE_TEX]->bind(prog->getUniform("Texture0"));
+		drawTurbine(Model, prog, meshes[TURBINE_MESH], glm::vec3(0, 0, 0), time);
+		/*
+		bool turbines = (randInt() >= biome);
+		int count = 0;
 		
 		for(int x = (pos.x - BLOCKSIZE/2); x < (pos.x + BLOCKSIZE/2); x++){
 			for(int z = (pos.z - BLOCKSIZE/2); z < (pos.z + BLOCKSIZE/2); z++){
 				
 				if(randInt() >= biome){
 					glm::vec3 tree_pos = glm::vec3(x + randFloat(2), 0.1f, z + randFloat(2));
-					//int rand = turbines ? randInt();
 					int rand = randInt();
 					if(rand >= 20){	
-						drawTree(Model, prog, tree_pos, meshes[1], meshes[2], textures[0], textures[1], false);
+						if(turbines && rand >= 60 && count > 8){
+							drawTurbine(Model, prog, meshes[TURBINE_MESH], tree_pos);
+							count++;
+						}else{
+							drawTree(Model, prog, tree_pos, meshes[TRUNK_MESH], meshes[LEAF_MESH], textures[TRUNK_TEX], textures[LEAF_TEX], false);
+						}
 					}else if(rand >= 10){
-						drawRock(Model, prog, meshes[3], textures[2], glm::vec3(tree_pos.x, -1.05f, tree_pos.z), (3.0 + randFloat()), randInt(0, 16), randInt(0, 31));
+						drawRock(Model, prog, meshes[ROCK_MESH], textures[ROCK_TEX], glm::vec3(tree_pos.x, -1.05f, tree_pos.z), (3.0 + randFloat()), randInt(0, 16), randInt(0, 31));
 					}
 				}
 				
 			}
 		}
+		*/
 	}
 }
 

@@ -52,10 +52,11 @@ public:
 	glm::vec3 Block::getPos(){
 		return pos;
 	}
-
+		
 	void draw(
 		std::shared_ptr<MatrixStack> Model, 
 		std::shared_ptr<Program> prog,
+		float time,
 		int progflag,
 		int z
 	);
@@ -82,7 +83,8 @@ private:
 
 	void drawTex(
 		std::shared_ptr<MatrixStack> Model, 
-		std::shared_ptr<Program> prog
+		std::shared_ptr<Program> prog,
+		float time
 	);
 
 	void initPoisson(int numPoints, float minDist);

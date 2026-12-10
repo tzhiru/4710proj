@@ -50,7 +50,7 @@ public:
 	int g_GiboLen;
 	GLuint GroundVertexArrayID;
 	
-	shared_ptr<Texture> tex_ground, tex_sky, tex_bark, tex_leaf, tex_rock, b1, b2, b3, b4;
+	shared_ptr<Texture> tex_ground, tex_sky, tex_bark, tex_leaf, tex_rock, white_tile, b1, b2, b3, b4;
 	
 	vec3 lightDirection = vec3(-0.2f, -1.0f, 0.8f);
 
@@ -262,30 +262,37 @@ public:
   		tex_rock->setUnit(4);
   		tex_rock->setWrapModes(GL_REPEAT, GL_REPEAT);
 		
+		white_tile = make_shared<Texture>();
+  		white_tile->setFilename(resourceDirectory + "/textures/white_tile.jpg");
+  		white_tile->init();
+  		white_tile->setUnit(5);
+  		white_tile->setWrapModes(GL_REPEAT, GL_REPEAT);
+		
 		b1 = make_shared<Texture>();
   		b1->setFilename(resourceDirectory + "/textures/brick.jpg");
   		b1->init();
-  		b1->setUnit(4);
+  		b1->setUnit(6);
   		b1->setWrapModes(GL_REPEAT, GL_REPEAT);
 		
 		b2 = make_shared<Texture>();
   		b2->setFilename(resourceDirectory + "/textures/cinder.jpg");
   		b2->init();
-  		b2->setUnit(4);
+  		b2->setUnit(7);
   		b2->setWrapModes(GL_REPEAT, GL_REPEAT);
 		
 		b3 = make_shared<Texture>();
   		b3->setFilename(resourceDirectory + "/textures/windows.jpg");
   		b3->init();
-  		b3->setUnit(4);
+  		b3->setUnit(8);
   		b3->setWrapModes(GL_REPEAT, GL_REPEAT);
 		
 		textures.push_back(tex_bark); 	// 0
 		textures.push_back(tex_leaf); 	// 1
 		textures.push_back(tex_rock); 	// 2
-		textures.push_back(b1);			// 3
-		textures.push_back(b2);			// 4
-		textures.push_back(b3);			// 5
+		textures.push_back(white_tile);	// 3
+		textures.push_back(b1);
+		textures.push_back(b2);
+		textures.push_back(b3);
 	}
 
 	void initGeom(const std::string& resourceDirectory)
@@ -493,24 +500,6 @@ public:
 		// Apply perspective projection.
 		Projection->pushMatrix();
 		Projection->perspective(45.0f, aspect, 0.01f, 100.0f);
-
-		// Draw the scene
-		prog->bind();
-		glUniformMatrix4fv(prog->getUniform("P"), 1, GL_FALSE, value_ptr(Projection->topMatrix()));
-		setView(prog, false);
-		setLightDir(prog);
-		glUniform3f(prog->getUniform("lightColor"), 1.0f, 1.0f, 1.0f);
-		
-		// fore.draw(Model, prog, 1, biome);
-		// back.draw(Model, prog, 1, biome);
-		// fore2.draw(Model, prog, 1, biome);
-		// back2.draw(Model, prog, 1, biome);
-		
-		//drawCommTower(Model, prog, comm, sTheta);
-		//drawTower(Model, prog, tower, vec3(5.0f, -1.4f, 6.0f));
-		//drawSign(Model, prog, sign);
-
-		prog->unbind();
 		
 		// shadow shader
 		// shadow->bind();
@@ -539,11 +528,13 @@ public:
 		glUniform3f(texProg->getUniform("lightDir"), -0.2f, -1.0f, -0.8f);
 		glUniform1i(texProg->getUniform("flip"), 0);
 		glUniform1i(texProg->getUniform("bp"), 1);
+		
 		//drawTrees(Model, texProg, tree_trunk, tree_leaf, false, tex_bark, tex_leaf);
-		fore.draw(Model, texProg, 2, biome);
-		back.draw(Model, texProg, 2, biome);
-		fore2.draw(Model, texProg, 2, biome);
-		back2.draw(Model, texProg, 2, biome);
+		fore.draw(Model, texProg, sTheta, 2, biome);
+		back.draw(Model, texProg, sTheta, 2, biome);
+		fore2.draw(Model, texProg, sTheta, 2, biome);
+		back2.draw(Model, texProg, sTheta, 2, biome);
+
 		texProg->unbind();
 		
 		glDepthMask(GL_FALSE);

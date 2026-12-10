@@ -27,7 +27,8 @@ void drawTurbine(
 	std::shared_ptr<MatrixStack> Model, 
 	std::shared_ptr<Program> prog, 
 	Mesh mesh,
-	glm::vec3 pos
+	glm::vec3 pos,
+	float time
 	);
 	
 void drawCube(
