@@ -29,9 +29,9 @@ void Block::drawTex(
 ){
 	//if(biome > 40){
 	if(true){
-		int road_rad = 3;
+		int road_rad = 3; //+ (biome / 10);
 		int numPoints = 200 - biome;
-		initPoisson(numPoints, 1.0f);
+		initPoisson(numPoints, 0.00005f);
 		for(int i = 0; i < poisson.size(); i++){
 			if((poisson[i].x > road_rad || poisson[i].x <= -road_rad) && (poisson[i].y > road_rad || poisson[i].y <= -road_rad)){
 				
@@ -63,11 +63,14 @@ void Block::drawTex(
 				// }
 			// }
 		
+		//bool turbines = (randInt() >= biome) ? true : false;
+		
 		for(int x = (pos.x - BLOCKSIZE/2); x < (pos.x + BLOCKSIZE/2); x++){
 			for(int z = (pos.z - BLOCKSIZE/2); z < (pos.z + BLOCKSIZE/2); z++){
 				
 				if(randInt() >= biome){
 					glm::vec3 tree_pos = glm::vec3(x + randFloat(2), 0.1f, z + randFloat(2));
+					//int rand = turbines ? randInt();
 					int rand = randInt();
 					if(rand >= 20){	
 						drawTree(Model, prog, tree_pos, meshes[1], meshes[2], textures[0], textures[1], false);
@@ -92,12 +95,22 @@ void Block::initPoisson(int numPoints, float minDist){
 	if(!setPoisson){
 		PoissonGenerator::DefaultPRNG PRNG;
 		const auto poisson_gen = PoissonGenerator::generatePoissonPoints( numPoints, PRNG, false, 30, minDist );
-		for(int i = 0; i < numPoints; i++){
+		// float min_x = 0;
+		// float max_x = 0;
+		// float min_y = 0;
+		// float max_y = 0;
+		for(int i = 0; i < poisson_gen.size(); i++){
 			float x = 2 * poisson_gen[i].x - 1;
 			float y = 2 * poisson_gen[i].y - 1;
 			poisson.push_back(glm::vec2(x * BLOCKSIZE/2, y * BLOCKSIZE/2));
+			//poisson.push_back(glm::vec2(poisson_gen[i].x, poisson_gen[i].y));
 			//printf("%d - %d: %f %f\n", seed, i, poisson[i].x, poisson[i].y);
+			// min_x = MIN(min_x, poisson_gen[i].x);
+			// max_x = MAX(max_x, poisson_gen[i].x);
+			// min_y = MIN(min_y, poisson_gen[i].y);
+			// max_y = MAX(max_y, poisson_gen[i].y);
 		}
+		//printf("%d: %f, %f, %f, %f\n", seed, min_x, max_x, min_y, max_y);
 		setPoisson = true;
 	}
 }
