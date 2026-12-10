@@ -13,6 +13,7 @@
 #include "Shape.h"
 #include "Program.h"
 #include "Texture.h"
+#include "resource_codes.h"
 
 #define BLOCKSIZE 26
 #define BIOMEMAX 100
@@ -41,8 +42,13 @@ public:
 		textures = tex;
 	};
 	
-	void setPos(glm::vec3 newPos);
-	glm::vec3 getPos();
+	void Block::setPos(glm::vec3 newPos){
+		pos = newPos;
+	}
+		
+	glm::vec3 Block::getPos(){
+		return pos;
+	}
 
 	void draw(
 		std::shared_ptr<MatrixStack> Model, 
@@ -59,10 +65,12 @@ private:
 	int seed = rand();
 	int temp;
 	glm::vec3 pos = glm::vec3(0);
+	
 	int biome = 0;
 	bool setBiome = false;
-	bool poisson_init = false;
+	
 	std::vector<glm::vec2> poisson;
+	bool setPoisson = false;
 	
 	void drawUnTex(
 		std::shared_ptr<MatrixStack> Model, 

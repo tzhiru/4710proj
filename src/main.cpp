@@ -46,12 +46,11 @@ public:
 	
 	Mesh cube, comm, tower, sign, sphere, tree_trunk, tree_leaf, rock, turbine;
 
-	//global data for ground plane - direct load constant defined CPU data to GPU (not obj)
 	GLuint GrndBuffObj, GrndNorBuffObj, GrndTexBuffObj, GIndxBuffObj;
 	int g_GiboLen;
 	GLuint GroundVertexArrayID;
 	
-	shared_ptr<Texture> tex_ground, tex_sky, tex_bark, tex_leaf, tex_rock;
+	shared_ptr<Texture> tex_ground, tex_sky, tex_bark, tex_leaf, tex_rock, b1, b2, b3, b4;
 	
 	vec3 lightDirection = vec3(-0.2f, -1.0f, 0.8f);
 
@@ -90,7 +89,7 @@ public:
 	Block back2 = Block(backPos2, 4);
 	
 	int biome = 0;
-	int biome_increment = 10;
+	int biome_increment = 20;
 	
 	// int window_width = 640;
 	// int window_height = 480;
@@ -263,14 +262,35 @@ public:
   		tex_rock->setUnit(4);
   		tex_rock->setWrapModes(GL_REPEAT, GL_REPEAT);
 		
-		textures.push_back(tex_bark); // 0
-		textures.push_back(tex_leaf); // 1
-		textures.push_back(tex_rock); // 2
+		b1 = make_shared<Texture>();
+  		b1->setFilename(resourceDirectory + "/textures/brick.jpg");
+  		b1->init();
+  		b1->setUnit(4);
+  		b1->setWrapModes(GL_REPEAT, GL_REPEAT);
+		
+		b2 = make_shared<Texture>();
+  		b2->setFilename(resourceDirectory + "/textures/cinder.jpg");
+  		b2->init();
+  		b2->setUnit(4);
+  		b2->setWrapModes(GL_REPEAT, GL_REPEAT);
+		
+		b3 = make_shared<Texture>();
+  		b3->setFilename(resourceDirectory + "/textures/windows.jpg");
+  		b3->init();
+  		b3->setUnit(4);
+  		b3->setWrapModes(GL_REPEAT, GL_REPEAT);
+		
+		textures.push_back(tex_bark); 	// 0
+		textures.push_back(tex_leaf); 	// 1
+		textures.push_back(tex_rock); 	// 2
+		textures.push_back(b1);			// 3
+		textures.push_back(b2);			// 4
+		textures.push_back(b3);			// 5
 	}
 
 	void initGeom(const std::string& resourceDirectory)
 	{
-		cube.load(resourceDirectory, "/cube.obj");
+		cube.load(resourceDirectory, "/tex_cube.obj");
 		sphere.load(resourceDirectory, "/sphereWTex.obj");
 		comm.load(resourceDirectory, "/comm.obj");
 		sign.load(resourceDirectory, "/stop.obj");
@@ -279,11 +299,12 @@ public:
 		tree_leaf.load(resourceDirectory, "/maple_leaves.obj");
 		rock.load(resourceDirectory, "/rock.obj");
 		turbine.load(resourceDirectory, "/turbine.obj");
+		
 		meshes.push_back(cube); 		// 0
 		meshes.push_back(tree_trunk); 	// 1 
 		meshes.push_back(tree_leaf); 	// 2
 		meshes.push_back(rock);		 	// 3
-		meshes.push_back(turbine);
+		meshes.push_back(turbine);		// 4
 		
 		initGround();
 	}
@@ -480,10 +501,10 @@ public:
 		setLightDir(prog);
 		glUniform3f(prog->getUniform("lightColor"), 1.0f, 1.0f, 1.0f);
 		
-		fore.draw(Model, prog, 1, biome);
-		back.draw(Model, prog, 1, biome);
-		fore2.draw(Model, prog, 1, biome);
-		back2.draw(Model, prog, 1, biome);
+		// fore.draw(Model, prog, 1, biome);
+		// back.draw(Model, prog, 1, biome);
+		// fore2.draw(Model, prog, 1, biome);
+		// back2.draw(Model, prog, 1, biome);
 		
 		//drawCommTower(Model, prog, comm, sTheta);
 		//drawTower(Model, prog, tower, vec3(5.0f, -1.4f, 6.0f));

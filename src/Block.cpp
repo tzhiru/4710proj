@@ -27,31 +27,51 @@ void Block::drawTex(
 	std::shared_ptr<MatrixStack> Model, 
 	std::shared_ptr<Program> prog
 ){
-	if(biome <= 75){
-		int road_rad = 5;
-		for(int x = -BLOCKSIZE/2; x < BLOCKSIZE/2; x++){
-			for(int z = -BLOCKSIZE/2; z < BLOCKSIZE/2; z++){
+	//if(biome > 40){
+	if(true){
+		int road_rad = 3;
+		int numPoints = 200 - biome;
+		initPoisson(numPoints, 1.0f);
+		for(int i = 0; i < poisson.size(); i++){
+			if((poisson[i].x > road_rad || poisson[i].x <= -road_rad) && (poisson[i].y > road_rad || poisson[i].y <= -road_rad)){
 				
-				if(randInt() > 50){
-					glm::vec3 curr_pos = glm::vec3(pos.x + x, pos.y, pos.z + z);
-					if((x < -3 || x >= 3) && (z < -3 || z >= 3) && (z % 2 == 0) && (x % 2 == 0)){
-						//random suburb texture bind
-						glm::vec3 scale = glm::vec3(randInt(1, 3), randInt(1, 100-biome), randInt(1, 3));
-						drawCube(Model, prog, meshes[0], curr_pos, scale, temp);
-					}
-				}
+				float reach = (100-biome - 10) / 10;
+				int height = randInt(reach, reach + 10);
+				glm::vec3 scale = glm::vec3(randInt(1, 3), height, randInt(1, 3));
+				
+				int type = randInt(CITYTEX, LASTCITYTEX);
+				textures[type]->bind(prog->getUniform("Texture0"));
+				SetMaterial(prog, 1);
+				
+				glm::vec3 curr_pos = glm::vec3(pos.x + poisson[i].x, pos.y + height/2, pos.z + poisson[i].y);
+				drawCube(Model, prog, meshes[0], curr_pos, scale, temp);
 			}
 		}
-	}else{
-		initPoisson(100, 5.0f);
+	}
+	else{
+		
+		// int numPoints = BLOCKSIZE*BLOCKSIZE;
+		// initPoisson(numPoints, -1.0f);
+		// for(int i = 0; i < numPoints; i++){
+			// glm::vec3 tree_pos = glm::vec3(pos.x + poisson[i].x, 0.1f, pos.z + poisson[i].y);
+			// if(randInt() <= biome){
+				// int rand = randInt();
+				// if(rand >= 20){	
+					// drawTree(Model, prog, tree_pos, meshes[1], meshes[2], textures[0], textures[1], false);
+				// }else if (rand >= 10){
+					// drawRock(Model, prog, meshes[3], textures[2], glm::vec3(tree_pos.x, -1.05f, tree_pos.z), (3.0 + randFloat()), randInt(0, 16), randInt(0, 31));
+				// }
+			// }
+		
 		for(int x = (pos.x - BLOCKSIZE/2); x < (pos.x + BLOCKSIZE/2); x++){
 			for(int z = (pos.z - BLOCKSIZE/2); z < (pos.z + BLOCKSIZE/2); z++){
 				
-				if(randInt() <= biome-75){
+				if(randInt() >= biome){
 					glm::vec3 tree_pos = glm::vec3(x + randFloat(2), 0.1f, z + randFloat(2));
-					if(randInt() >= 20){	
+					int rand = randInt();
+					if(rand >= 20){	
 						drawTree(Model, prog, tree_pos, meshes[1], meshes[2], textures[0], textures[1], false);
-					}else{
+					}else if(rand >= 10){
 						drawRock(Model, prog, meshes[3], textures[2], glm::vec3(tree_pos.x, -1.05f, tree_pos.z), (3.0 + randFloat()), randInt(0, 16), randInt(0, 31));
 					}
 				}
@@ -68,23 +88,17 @@ void Block::drawUnTex(
 	drawCube(Model, prog, meshes[0], pos, glm::vec3(1.0f * BLOCKSIZE, 0.5f, 1.0f * BLOCKSIZE), temp);
 }
 
-void Block::setPos(glm::vec3 newPos){
-	pos = newPos;
-}
-	
-glm::vec3 Block::getPos(){
-	return pos;
-}
-
 void Block::initPoisson(int numPoints, float minDist){
-	if(!poisson_init){
+	if(!setPoisson){
 		PoissonGenerator::DefaultPRNG PRNG;
 		const auto poisson_gen = PoissonGenerator::generatePoissonPoints( numPoints, PRNG, false, 30, minDist );
 		for(int i = 0; i < numPoints; i++){
-			poisson.push_back(glm::vec2(poisson_gen[i].x, poisson_gen[i].y));
-			printf("%f %f\n", poisson[i].x, poisson[i].y);
+			float x = 2 * poisson_gen[i].x - 1;
+			float y = 2 * poisson_gen[i].y - 1;
+			poisson.push_back(glm::vec2(x * BLOCKSIZE/2, y * BLOCKSIZE/2));
+			//printf("%d - %d: %f %f\n", seed, i, poisson[i].x, poisson[i].y);
 		}
-		poisson_init = true;
+		setPoisson = true;
 	}
 }
 
@@ -92,6 +106,6 @@ float Block::randFloat(float divisor){
 	return (((float)(rand()) / (float)(RAND_MAX)) * 2 - 1) / divisor;
 }
 
-int Block::randInt(int min, int max){
+int Block::randInt(int min, int max){	// inclusive
 	return (rand() % (max - min + 1)) + min;
 }
