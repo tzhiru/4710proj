@@ -11,8 +11,8 @@ void Mesh::load(
 	if (!rc) {
 		std::cerr << errStr << std::endl;
 	} else {
-		glm::vec3 mMin = glm::vec3(0);
-		glm::vec3 mMax = glm::vec3(0);
+		glm::vec3 mMin = glm::vec3((std::numeric_limits<float>::max)());
+		glm::vec3 mMax = glm::vec3(-(std::numeric_limits<float>::max)());
 		for (tinyobj::shape_t shapes : TOshapes){
 			auto shape = std::make_shared<Shape>();
 			shape->createShape(shapes);
@@ -38,6 +38,20 @@ glm::vec3 Mesh::find_center(glm::vec3 min, glm::vec3 max){
 	result.y = (max.y + min.y) / 2;
 	result.z = (max.z + min.z) / 2;
 	return result;
+}
+
+glm::vec3 Mesh::subset_center(int first, int last){
+	glm::vec3 min = glm::vec3((std::numeric_limits<float>::max)());
+	glm::vec3 max = glm::vec3(-(std::numeric_limits<float>::max)());
+	for(int i = first; i <= last; i++){
+		min.x = MIN(min.x, mesh[i]->min.x);
+		min.y = MIN(min.y, mesh[i]->min.y);
+		min.z = MIN(min.z, mesh[i]->min.z);
+		max.x = MAX(max.x, mesh[i]->max.x);
+		max.y = MAX(max.y, mesh[i]->max.y);
+		max.z = MAX(max.z, mesh[i]->max.z);
+	}
+	return find_center(min, max);
 }
 	
 float Mesh::max_extent(glm::vec3 min, glm::vec3 max){

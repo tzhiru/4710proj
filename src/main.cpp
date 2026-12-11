@@ -557,7 +557,8 @@ public:
 
 		Projection->popMatrix();
 		
-		sTheta = (float)sin(glfwGetTime());
+		//sTheta = (float)sin(glfwGetTime());
+		sTheta = (float)glfwGetTime();
 		float current = glfwGetTime();
 		time_delta = current - time_last;
 		time_last = current;

@@ -52,7 +52,7 @@ void Block::drawTex(
 	}
 	else{
 		textures[TURBINE_TEX]->bind(prog->getUniform("Texture0"));
-		drawTurbine(Model, prog, meshes[TURBINE_MESH], glm::vec3(0, 0, 0), time);
+		drawTurbine(Model, prog, meshes[TURBINE_MESH], glm::vec3(0, 0, -5), time);
 		/*
 		bool turbines = (randInt() >= biome);
 		int count = 0;
