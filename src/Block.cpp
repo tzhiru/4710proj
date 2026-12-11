@@ -51,33 +51,37 @@ void Block::drawTex(
 		}
 	}
 	else{
-		textures[TURBINE_TEX]->bind(prog->getUniform("Texture0"));
-		drawTurbine(Model, prog, meshes[TURBINE_MESH], glm::vec3(0, 0, -5), time);
-		/*
-		bool turbines = (randInt() >= biome);
+		//textures[TURBINE_TEX]->bind(prog->getUniform("Texture0"));
+		//drawTurbine(Model, prog, meshes[TURBINE_MESH], glm::vec3(0, 0, -5), time);
+		
+		bool turbines = (randInt() <= 50) && (biome >= 60);
 		int count = 0;
+		glm::vec3 last_turbine = glm::vec3(0, -100, 0);
 		
 		for(int x = (pos.x - BLOCKSIZE/2); x < (pos.x + BLOCKSIZE/2); x++){
 			for(int z = (pos.z - BLOCKSIZE/2); z < (pos.z + BLOCKSIZE/2); z++){
 				
-				if(randInt() >= biome){
+				if(randInt() >= biome){		// draw something here ?
+					
 					glm::vec3 tree_pos = glm::vec3(x + randFloat(2), 0.1f, z + randFloat(2));
 					int rand = randInt();
-					if(rand >= 20){	
-						if(turbines && rand >= 60 && count > 8){
-							drawTurbine(Model, prog, meshes[TURBINE_MESH], tree_pos);
-							count++;
-						}else{
-							drawTree(Model, prog, tree_pos, meshes[TRUNK_MESH], meshes[LEAF_MESH], textures[TRUNK_TEX], textures[LEAF_TEX], false);
-						}
-					}else if(rand >= 10){
+					
+					if(turbines && rand >= 98 && count <= 8 && (glm::distance(last_turbine, tree_pos) > 20)){
+						textures[TURBINE_TEX]->bind(prog->getUniform("Texture0"));
+						drawTurbine(Model, prog, meshes[TURBINE_MESH], tree_pos, time + randFloat());
+						count++;
+					}
+					else if(rand >= 20){	
+						drawTree(Model, prog, tree_pos, meshes[TRUNK_MESH], meshes[LEAF_MESH], textures[TRUNK_TEX], textures[LEAF_TEX], false);
+					}
+					else if(rand >= 10){
 						drawRock(Model, prog, meshes[ROCK_MESH], textures[ROCK_TEX], glm::vec3(tree_pos.x, -1.05f, tree_pos.z), (3.0 + randFloat()), randInt(0, 16), randInt(0, 31));
 					}
 				}
 				
 			}
 		}
-		*/
+		
 	}
 }
 

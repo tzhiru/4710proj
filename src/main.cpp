@@ -88,8 +88,8 @@ public:
 	Block fore2 = Block(forePos2, 3);
 	Block back2 = Block(backPos2, 4);
 	
-	int biome = 0;
-	int biome_increment = 20;
+	int biome = 50;
+	int biome_increment = 10;
 	
 	// int window_width = 640;
 	// int window_height = 480;

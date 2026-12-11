@@ -30,11 +30,12 @@ void drawTurbine(
 	float time
 	){
 	SetMaterial(prog, 1);
-	float scale = mesh.get_scale() * 5;
+	float scale = mesh.get_scale() * 13;
 	Model->pushMatrix();
-	Model->scale(scale);
 	Model->translate(pos);
-	Model->translate(glm::vec3(0, -11.5f, 0));
+	Model->scale(scale);
+	Model->translate(glm::vec3(0, -3.0f, 0));
+	Model->rotate((float)-PI/2, glm::vec3(0, 1, 0));
 	setModel(prog, Model);
 	
 	mesh.mesh[4]->draw(prog);
