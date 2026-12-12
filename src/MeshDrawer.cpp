@@ -22,19 +22,52 @@ void drawRock(
 	Model->popMatrix();
 }
 
+void drawTurbine(
+	std::shared_ptr<MatrixStack> Model, 
+	std::shared_ptr<Program> prog, 
+	Mesh mesh,
+	glm::vec3 pos,
+	float time
+	){
+	SetMaterial(prog, 1);
+	float scale = mesh.get_scale() * 13;
+	Model->pushMatrix();
+	Model->translate(pos);
+	Model->scale(scale);
+	Model->translate(glm::vec3(0, -3.0f, 0));
+	Model->rotate((float)-PI/2, glm::vec3(0, 1, 0));
+	setModel(prog, Model);
+	
+	mesh.mesh[4]->draw(prog);
+	mesh.mesh[5]->draw(prog);
+	
+	Model->pushMatrix();
+	glm::vec3 cen = mesh.subset_center(3, 3);
+	Model->translate(cen);
+	Model->rotate(time, glm::vec3(0, 0, 1));
+	Model->translate(-cen);
+	setModel(prog, Model);
+	for(int i = 0; i <= 3; i++){
+		mesh.mesh[i]->draw(prog);
+	}
+	Model->popMatrix();	
+	
+	Model->popMatrix();
+}
+
 void drawCube(
 	std::shared_ptr<MatrixStack> Model, 
 	std::shared_ptr<Program> prog, 
 	Mesh cube,
 	glm::vec3 pos,
-	int scaler, 
+	glm::vec3 scaler,
 	int mat
 	){
 	SetMaterial(prog, mat);
-	glm::vec3 scale = glm::vec3(1.0f * scaler, 0.5f, 1.0f * scaler);
+	//glm::vec3 scale = glm::vec3(1.0f * scaler, 0.5f, 1.0f * scaler);
 	Model->pushMatrix();
 	Model->translate(pos);
-	Model->scale(scale);
+	Model->scale(scaler);
 	setModel(prog, Model);
 	cube.draw_all(prog);
 	Model->popMatrix();

@@ -25,7 +25,8 @@ public:
 	glm::vec3 get_center();
 	
 	void draw_all(std::shared_ptr<Program> prog);
-
+	
+	glm::vec3 Mesh::subset_center(int min, int max);
 
 private:
 	

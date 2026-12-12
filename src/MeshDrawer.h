@@ -23,12 +23,20 @@ void drawRock(
 	int index
 	);
 
+void drawTurbine(
+	std::shared_ptr<MatrixStack> Model, 
+	std::shared_ptr<Program> prog, 
+	Mesh mesh,
+	glm::vec3 pos,
+	float time
+	);
+	
 void drawCube(
 	std::shared_ptr<MatrixStack> Model, 
 	std::shared_ptr<Program> prog, 
 	Mesh cube,
 	glm::vec3 pos,
-	int scaler,
+	glm::vec3 scaler,
 	int t
 	);
 

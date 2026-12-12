@@ -3,17 +3,23 @@
 #ifndef LAB471_BLOCK_H_INCLUDED
 #define LAB471_BLOCK_H_INCLUDED
 
+#include <cstdlib>
+#include <ctime>
+#include <iostream>
+#include <vector>
+
 #include "Mesh.h"
 #include "MeshDrawer.h"
 #include "Shape.h"
 #include "Program.h"
 #include "Texture.h"
+#include "resource_codes.h"
 
-#include <cstdlib>
-#include <ctime>
-#include <iostream>
+#define BLOCKSIZE 26
+#define BIOMEMAX 100
 
-#define BLOCKSIZE 10
+#define MIN(a, b) ((a) < (b) ? (a) : (b)) 
+#define MAX(a, b) ((a) > (b) ? (a) : (b)) 
 
 class Block {
 	
@@ -39,12 +45,18 @@ public:
 		textures = tex;
 	};
 	
-	void setPos(glm::vec3 newPos);
-	glm::vec3 getPos();
-
+	void Block::setPos(glm::vec3 newPos){
+		pos = newPos;
+	}
+		
+	glm::vec3 Block::getPos(){
+		return pos;
+	}
+		
 	void draw(
 		std::shared_ptr<MatrixStack> Model, 
 		std::shared_ptr<Program> prog,
+		float time,
 		int progflag,
 		int z
 	);
@@ -57,8 +69,12 @@ private:
 	int seed = rand();
 	int temp;
 	glm::vec3 pos = glm::vec3(0);
+	
 	int biome = 0;
 	bool setBiome = false;
+	
+	std::vector<glm::vec2> poisson;
+	bool setPoisson = false;
 	
 	void drawUnTex(
 		std::shared_ptr<MatrixStack> Model, 
@@ -67,9 +83,11 @@ private:
 
 	void drawTex(
 		std::shared_ptr<MatrixStack> Model, 
-		std::shared_ptr<Program> prog
+		std::shared_ptr<Program> prog,
+		float time
 	);
-	
+
+	void initPoisson(int numPoints, float minDist);
 	
 	float randFloat(float divisor = 1.0f);
 	int randInt(int min = 0, int max = 100);
