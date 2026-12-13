@@ -44,7 +44,7 @@ public:
 	vector<Mesh> meshes;
 	vector<shared_ptr<Texture>> textures;
 	
-	Mesh cube, comm, tower, sign, sphere, tree_trunk, tree_leaf, rock, turbine;
+	Mesh cube, sphere, tree_trunk, tree_leaf, rock, turbine;
 
 	GLuint GrndBuffObj, GrndNorBuffObj, GrndTexBuffObj, GIndxBuffObj;
 	int g_GiboLen;
@@ -91,9 +91,6 @@ public:
 	int biome = 50;
 	int biome_increment = 10;
 	
-	// int window_width = 640;
-	// int window_height = 480;
-	
 	void keyCallback(GLFWwindow *window, int key, int scancode, int action, int mods)
 	{
 		float camSpeed = cam_speed_factor * time_delta;
@@ -122,6 +119,7 @@ public:
 		}
 		if (key == GLFW_KEY_R && action == GLFW_PRESS) {
 			grounded = !grounded;
+			cout << "Flight toggled"<< !grounded << endl;
 		}
 		if(grounded){
 			eye[1] = 0.0f; // keep on y-axis
@@ -169,8 +167,6 @@ public:
 	void resizeCallback(GLFWwindow *window, int width, int height)
 	{
 		glViewport(0, 0, width, height);
-		// window_width = width;
-		// window_height = height;
 	}
 
 	void init(const std::string& resourceDirectory)
@@ -299,9 +295,9 @@ public:
 	{
 		cube.load(resourceDirectory, "/tex_cube.obj");
 		sphere.load(resourceDirectory, "/sphereWTex.obj");
-		comm.load(resourceDirectory, "/comm.obj");
-		sign.load(resourceDirectory, "/stop.obj");
-		tower.load(resourceDirectory, "/tower.obj");
+		// comm.load(resourceDirectory, "/comm.obj");
+		// sign.load(resourceDirectory, "/stop.obj");
+		// tower.load(resourceDirectory, "/tower.obj");
 		tree_trunk.load(resourceDirectory, "/maple_stem.obj");
 		tree_leaf.load(resourceDirectory, "/maple_leaves.obj");
 		rock.load(resourceDirectory, "/rock.obj");
@@ -454,6 +450,13 @@ public:
 		}else if (eye.z >= BLOCKSIZE){
 			blockForward();
 			eye.z = 0.0f;
+		}
+		if(eye.x <= -BLOCKSIZE){
+			//blockBackward();
+			eye.x = 0.0f;
+		}else if (eye.x >= BLOCKSIZE){
+			//blockForward();
+			eye.x = 0.0f;
 		}
 	}
 	

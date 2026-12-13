@@ -29,6 +29,10 @@ void Block::drawTex(
 	std::shared_ptr<Program> prog,
 	float time
 ){
+	textures[temp]->bind(prog->getUniform("Texture0"));
+
+	drawCube(Model, prog, meshes[0], pos, glm::vec3(1.0f * BLOCKSIZE, 0.5f, 1.0f * BLOCKSIZE), temp);
+
 	//if(biome > 40){
 	if(false){
 		int road_rad = 3; //+ (biome / 10);
@@ -51,9 +55,7 @@ void Block::drawTex(
 		}
 	}
 	else{
-		//textures[TURBINE_TEX]->bind(prog->getUniform("Texture0"));
-		//drawTurbine(Model, prog, meshes[TURBINE_MESH], glm::vec3(0, 0, -5), time);
-		
+
 		bool turbines = (randInt() <= 50) && (biome >= 60);
 		int count = 0;
 		glm::vec3 last_turbine = glm::vec3(0, -100, 0);
