@@ -19,7 +19,7 @@
 #include "Mesh.h"
 #include "MeshDrawer.h"
 #include "Material.h"
-#include "Block.h"
+#include "Mover.h"
 
 #define TINYOBJLOADER_IMPLEMENTATION
 #include <tiny_obj_loader/tiny_obj_loader.h>
@@ -66,7 +66,7 @@ public:
 	// camera vars
 	float cam_speed_factor = 25.0f;
 	float cam_sens = 0.1f;
-		
+
 	// cursor 
 	float lastX = 0;
 	float lastY = 0;
@@ -77,19 +77,11 @@ public:
 	
 	// misc
 	float sTheta = 0; // animation time
-	
-	vec3 forePos = vec3(BLOCKSIZE/2, -1.4f, BLOCKSIZE/2);
-	vec3 backPos = vec3(BLOCKSIZE/2, -1.4f, -BLOCKSIZE/2);
-	vec3 forePos2 = vec3(BLOCKSIZE/2, -1.4f, BLOCKSIZE*3/2);
-	vec3 backPos2 = vec3(BLOCKSIZE/2, -1.4f, -BLOCKSIZE*3/2);
 
-	Block fore = Block(forePos, 1);
-	Block back = Block(backPos, 2);
-	Block fore2 = Block(forePos2, 3);
-	Block back2 = Block(backPos2, 4);
-	
 	int biome = 50;
 	int biome_increment = 10;
+	
+	Mover mover;	// block/chunk manager
 	
 	void keyCallback(GLFWwindow *window, int key, int scancode, int action, int mods)
 	{
@@ -124,7 +116,9 @@ public:
 		if(grounded){
 			eye[1] = 0.0f; // keep on y-axis
 		}
-		cout << "Eye position: " << eye.x << " " << eye.y << " "  << eye.z << " " << endl;
+		if((key == GLFW_KEY_A || key == GLFW_KEY_W || key == GLFW_KEY_D || key == GLFW_KEY_S) && action == GLFW_PRESS){
+			cout << "Eye position: " << eye.x << " " << eye.y << " "  << eye.z << " " << endl;
+		}
 		checkPosition();
 	}
 
@@ -312,15 +306,12 @@ public:
 		initGround();
 	}
 	
-	void initBlocks(){
-		fore.meshes = meshes;
-		back.meshes = meshes;
-		fore.textures = textures;
-		back.textures = textures;
-		fore2.meshes = meshes;
-		back2.meshes = meshes;
-		fore2.textures = textures;
-		back2.textures = textures;
+	void initMover()
+	{
+		mover.meshes = meshes;
+		mover.textures = textures;
+		mover.initField();
+		mover.fieldInfo();
 	}
 	
 	vec3 calc_cam_direction(float pitch, float yaw)
@@ -444,72 +435,57 @@ public:
 	}
 		
 	void checkPosition(){
+		
 		if(eye.z <= -BLOCKSIZE){
-			blockBackward();
+			cout << "Blocking towards -Z. Biome: " << biome << endl;
+			mover.move('z', 0);
 			eye.z = 0.0f;
+			cout << eye.x << " " << eye.z << endl;
 		}else if (eye.z >= BLOCKSIZE){
-			blockForward();
+			cout << "Blocking towards +Z. Biome: " << biome << endl;
+			mover.move('z', 1);
 			eye.z = 0.0f;
+			cout << eye.x << " " << eye.z << endl;
 		}
+		
 		if(eye.x <= -BLOCKSIZE){
-			//blockBackward();
+			cout << "Blocking towards -X. Biome: " << biome << endl;
+			mover.move('x', 0);
 			eye.x = 0.0f;
+			cout << eye.x << " " << eye.z << endl;
 		}else if (eye.x >= BLOCKSIZE){
-			//blockForward();
+			cout << "Blocking towards +X. Biome: " << biome << endl;
+			mover.move('x', 1);
 			eye.x = 0.0f;
+			cout << eye.x << " " << eye.z << endl;
 		}
 	}
-	
-	void blockForward(){
-		biome += biome_increment;
-		cout << "Block forward. Biome: " << biome << endl;
-		back.setPos(backPos2);
-		fore.setPos(backPos);
-		fore2.setPos(forePos);
-		back2 = back;
-		back = fore;
-		fore = fore2;
-		fore2 = Block(forePos2, rand() % 7, meshes, textures);
-	}
-	
-	void blockBackward(){
-		biome -= biome_increment;
-		cout << "Block backward. Biome: " << biome << endl;
-		fore.setPos(forePos2);
-		back.setPos(forePos);
-		back2.setPos(backPos);
-		fore2 = fore;
-		fore = back;
-		back = back2;
-		back2 = Block(backPos2, rand() % 7, meshes, textures);
-	}
-	
+		
 	void render() {
 		// Get current frame buffer size.
 		int width, height;
 		glfwGetFramebufferSize(windowManager->getHandle(), &width, &height);
 		glViewport(0, 0, width, height);
-
 		// Clear framebuffer
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-
 		//Use the matrix stack for Lab 6
 		float aspect = width/(float)height;
-
 		// Create the matrix stacks - please leave these alone for now
 		auto Projection = make_shared<MatrixStack>();
 		auto Model = make_shared<MatrixStack>();
-
 		// Apply perspective projection.
 		Projection->pushMatrix();
 		Projection->perspective(45.0f, aspect, 0.01f, 100.0f);
+
+		prog->bind();
+		glUniformMatrix4fv(prog->getUniform("P"), 1, GL_FALSE, value_ptr(Projection->topMatrix()));
+		setView(prog, false);
+		setLightDir(prog);
+		glUniform3f(prog->getUniform("lightColor"), 1.0f, 1.0f, 1.0f);
 		
-		// shadow shader
-		// shadow->bind();
-		// glUniformMatrix4fv(shadow->getUniform("P"), 1, GL_FALSE, value_ptr(Projection->topMatrix()));
-		// setView(shadow, false);
-		//drawTrees(Model, texProg, tree_trunk, tree_leaf, true, tex_bark, tex_leaf);
-		// shadow->unbind();
+		//mover.draw(Model, prog, sTheta, 1, biome);
+		
+		prog->unbind();
 		
 		// ground
 		texProg->bind();
@@ -532,11 +508,7 @@ public:
 		glUniform1i(texProg->getUniform("flip"), 0);
 		glUniform1i(texProg->getUniform("bp"), 1);
 		
-		//drawTrees(Model, texProg, tree_trunk, tree_leaf, false, tex_bark, tex_leaf);
-		fore.draw(Model, texProg, sTheta, 2, biome);
-		back.draw(Model, texProg, sTheta, 2, biome);
-		fore2.draw(Model, texProg, sTheta, 2, biome);
-		back2.draw(Model, texProg, sTheta, 2, biome);
+		mover.draw(Model, texProg, sTheta, 2, biome);
 
 		texProg->unbind();
 		
@@ -598,7 +570,7 @@ int main(int argc, char *argv[])
 	application->initGeom(resourceDir);
 	
 	// init starter blocks
-	application->initBlocks();
+	application->initMover();
 
 	// Loop until the user closes the window.
 	while (! glfwWindowShouldClose(windowManager->getHandle()))

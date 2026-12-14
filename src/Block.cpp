@@ -9,12 +9,12 @@ void Block::draw(
 	std::shared_ptr<Program> prog,
 	float time,
 	int progflag,
-	int z
+	int b
 ){
 	initPoisson(100, -1.0f);
 	srand(seed);
 	if(!setBiome){ // set biome indicator if not already (first draw)
-		biome = z;
+		biome = b;
 		setBiome = true;
 	}
 	if(progflag == 1){ // No texture
@@ -29,11 +29,9 @@ void Block::drawTex(
 	std::shared_ptr<Program> prog,
 	float time
 ){
-	textures[temp]->bind(prog->getUniform("Texture0"));
-
-	drawCube(Model, prog, meshes[0], pos, glm::vec3(1.0f * BLOCKSIZE, 0.5f, 1.0f * BLOCKSIZE), temp);
-
 	//if(biome > 40){
+	textures[temp]->bind(prog->getUniform("Texture0"));
+	drawCube(Model, prog, meshes[0], pos, glm::vec3(1.0f * BLOCKSIZE, 0.5f, 1.0f * BLOCKSIZE), temp);
 	if(false){
 		int road_rad = 3; //+ (biome / 10);
 		int numPoints = 200 - biome;
@@ -74,7 +72,7 @@ void Block::drawTex(
 						count++;
 					}
 					else if(rand >= 20){	
-						drawTree(Model, prog, tree_pos, meshes[TRUNK_MESH], meshes[LEAF_MESH], textures[TRUNK_TEX], textures[LEAF_TEX], false);
+						//drawTree(Model, prog, tree_pos, meshes[TRUNK_MESH], meshes[LEAF_MESH], textures[TRUNK_TEX], textures[LEAF_TEX], false);
 					}
 					else if(rand >= 10){
 						drawRock(Model, prog, meshes[ROCK_MESH], textures[ROCK_TEX], glm::vec3(tree_pos.x, -1.05f, tree_pos.z), (3.0 + randFloat()), randInt(0, 16), randInt(0, 31));

@@ -15,7 +15,7 @@
 #include "Texture.h"
 #include "resource_codes.h"
 
-#define BLOCKSIZE 26
+#define BLOCKSIZE 10
 #define BIOMEMAX 100
 
 #define MIN(a, b) ((a) < (b) ? (a) : (b)) 
@@ -24,14 +24,6 @@
 class Block {
 	
 public: 
-
-	Block(
-	glm::vec3 coords, 
-	int t
-	){
-		pos = coords;
-		temp = t;
-	};
 	
 	Block(
 	glm::vec3 coords, 
@@ -45,20 +37,24 @@ public:
 		textures = tex;
 	};
 	
-	void Block::setPos(glm::vec3 newPos){
+	void setPos(glm::vec3 newPos){
 		pos = newPos;
 	}
 		
-	glm::vec3 Block::getPos(){
+	glm::vec3 getPos(void){
 		return pos;
 	}
-		
+	
+	int getSeed(void){
+		return seed;
+	}
+	
 	void draw(
 		std::shared_ptr<MatrixStack> Model, 
 		std::shared_ptr<Program> prog,
 		float time,
 		int progflag,
-		int z
+		int b
 	);
 	
 	std::vector<Mesh> meshes; 
@@ -67,6 +63,7 @@ public:
 private:
 
 	int seed = rand();
+	
 	int temp;
 	glm::vec3 pos = glm::vec3(0);
 	
