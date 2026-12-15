@@ -26,12 +26,10 @@ public:
 	
 	Block(
 	glm::vec3 coords, 
-	int t, 
 	std::vector<Mesh> mesh,
 	std::vector<std::shared_ptr<Texture>> tex
 	){
 		pos = coords;
-		temp = t;
 		meshes = mesh;
 		textures = tex;
 	};
@@ -63,10 +61,10 @@ private:
 
 	int seed = rand();
 	
-	int temp;
 	glm::vec3 pos = glm::vec3(0);
 	
 	int biome = 0;
+	
 	bool setBiome = false;
 	
 	std::vector<glm::vec2> poisson;
@@ -86,6 +84,7 @@ private:
 	void initPoisson(int numPoints, float minDist);
 	
 	float randFloat(float divisor = 1.0f);
+	
 	int randInt(int min = 0, int max = 100);
 };
 

@@ -50,7 +50,7 @@ void Block::drawTex(
 				SetMaterial(prog, 1);
 				
 				glm::vec3 curr_pos = glm::vec3(pos.x + poisson[i].x, pos.y + height/2, pos.z + poisson[i].y);
-				drawCube(Model, prog, meshes[CUBE_MESH], curr_pos, scale, temp);
+				drawCube(Model, prog, meshes[CUBE_MESH], curr_pos, scale, 1);
 			}
 		}
 	}
@@ -94,7 +94,7 @@ void Block::drawUnTex(
 	std::shared_ptr<MatrixStack> Model, 
 	std::shared_ptr<Program> prog
 ){
-	drawCube(Model, prog, meshes[0], pos, glm::vec3(1.0f * BLOCKSIZE, 0.5f, 1.0f * BLOCKSIZE), temp);
+	//drawCube(Model, prog, meshes[0], pos, glm::vec3(1.0f * BLOCKSIZE, 0.5f, 1.0f * BLOCKSIZE), temp);
 }
 
 void Block::initPoisson(int numPoints, float minDist){

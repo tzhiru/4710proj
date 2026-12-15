@@ -20,7 +20,7 @@ void Mover::move(char axis, int dir){
 		// new blocks: 12-15
 		for(int i = 0; i < 16; i++){
 			if(i >= 12){
-				field[i] = Block(coords[i], rand() % 5, meshes, textures);
+				field[i] = Block(coords[i], meshes, textures);
 			}else{
 				shift(i, i+4);
 			}
@@ -29,7 +29,7 @@ void Mover::move(char axis, int dir){
 		// new blocks: 0-3
 		for(int i = 15; i >= 0; i--){
 			if(i <= 3){
-				field[i] = Block(coords[i], rand() % 5, meshes, textures);
+				field[i] = Block(coords[i], meshes, textures);
 			}else{
 				shift(i, i-4);
 			}
@@ -38,7 +38,7 @@ void Mover::move(char axis, int dir){
 		// 3, 7, 11, 15
 		for(int i = 0; i < 16; i++){
 			if(i % 4 == 3){
-				field[i] = Block(coords[i], rand() % 5, meshes, textures);
+				field[i] = Block(coords[i], meshes, textures);
 			}else{
 				shift(i, i+1);
 			}
@@ -47,7 +47,7 @@ void Mover::move(char axis, int dir){
 		// 0, 4, 8, 12
 		for(int i = 15; i >= 0; i--){
 			if(i % 4 == 0){
-				field[i] = Block(coords[i], rand() % 5, meshes, textures);
+				field[i] = Block(coords[i], meshes, textures);
 			}else{
 				shift(i, i-1);
 			}
@@ -82,7 +82,7 @@ void Mover::initField(void){
 		for (int z = -3; z <= 3; z += 2){
 			for(int x = -3; x <= 3; x += 2){
 				glm::vec3 pos = glm::vec3((unit*x), -1.4f, (unit*z));
-				field.push_back(Block(pos, rand() % 5, meshes, textures));
+				field.push_back(Block(pos, meshes, textures));
 				coords.push_back(pos);
 			}
 		}
