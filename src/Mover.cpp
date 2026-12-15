@@ -55,7 +55,7 @@ void Mover::move(char axis, int dir){
 	}else{
 		std::cout << "Invalid direction axis for Mover" << std::endl;
 	}
-	fieldInfo();
+	//fieldInfo();
 }
 
 void Mover::shift(int loc, int now){

@@ -15,8 +15,7 @@
 #include "Texture.h"
 #include "resource_codes.h"
 
-#define BLOCKSIZE 10
-#define BIOMEMAX 100
+#define BLOCKSIZE 20
 
 #define MIN(a, b) ((a) < (b) ? (a) : (b)) 
 #define MAX(a, b) ((a) > (b) ? (a) : (b)) 

@@ -3,6 +3,8 @@
 #include "PoissonGenerator.h"
 #define POISSON_PROGRESS_INDICATOR 1
 
+#define THRESHOLD 50
+
 // Always called 
 void Block::draw(
 	std::shared_ptr<MatrixStack> Model, 
@@ -11,7 +13,7 @@ void Block::draw(
 	int progflag,
 	int b
 ){
-	initPoisson(100, -1.0f);
+	//initPoisson(100, -1.0f);
 	srand(seed);
 	if(!setBiome){ // set biome indicator if not already (first draw)
 		biome = b;
@@ -29,13 +31,13 @@ void Block::drawTex(
 	std::shared_ptr<Program> prog,
 	float time
 ){
-	//if(biome > 40){
-	textures[temp]->bind(prog->getUniform("Texture0"));
-	drawCube(Model, prog, meshes[0], pos, glm::vec3(1.0f * BLOCKSIZE, 0.5f, 1.0f * BLOCKSIZE), temp);
+	//textures[temp]->bind(prog->getUniform("Texture0"));
+	//drawCube(Model, prog, meshes[0], pos, glm::vec3(1.0f * BLOCKSIZE, 0.5f, 1.0f * BLOCKSIZE), temp);
+	//if(biome < THRESHOLD){
 	if(false){
 		int road_rad = 3; //+ (biome / 10);
 		int numPoints = 200 - biome;
-		initPoisson(numPoints, 0.00005f);
+		initPoisson(numPoints, -1.0f);
 		for(int i = 0; i < poisson.size(); i++){
 			if((poisson[i].x > road_rad || poisson[i].x <= -road_rad) && (poisson[i].y > road_rad || poisson[i].y <= -road_rad)){
 				
@@ -54,25 +56,28 @@ void Block::drawTex(
 	}
 	else{
 
-		bool turbines = (randInt() <= 50) && (biome >= 60);
+		int density = biome / 5; // (biome - THRESHOLD) / 5;
+		
+		bool turbines = (randInt() <= 5) && (density <= 40);
 		int count = 0;
 		glm::vec3 last_turbine = glm::vec3(0, -100, 0);
 		
 		for(int x = (pos.x - BLOCKSIZE/2); x < (pos.x + BLOCKSIZE/2); x++){
 			for(int z = (pos.z - BLOCKSIZE/2); z < (pos.z + BLOCKSIZE/2); z++){
 				
-				if(randInt() >= biome){		// draw something here ?
+				if(randInt() <= density){		// draw something here ?
 					
 					glm::vec3 tree_pos = glm::vec3(x + randFloat(2), 0.1f, z + randFloat(2));
 					int rand = randInt();
 					
-					if(turbines && rand >= 98 && count <= 8 && (glm::distance(last_turbine, tree_pos) > 20)){
+					if(turbines && rand >= 90 && count <= 8 && (glm::distance(last_turbine, tree_pos) > 5.0f)){
 						textures[TURBINE_TEX]->bind(prog->getUniform("Texture0"));
 						drawTurbine(Model, prog, meshes[TURBINE_MESH], tree_pos, time + randFloat());
+						last_turbine = tree_pos;
 						count++;
 					}
 					else if(rand >= 20){	
-						//drawTree(Model, prog, tree_pos, meshes[TRUNK_MESH], meshes[LEAF_MESH], textures[TRUNK_TEX], textures[LEAF_TEX], false);
+						drawTree(Model, prog, tree_pos, meshes[TRUNK_MESH], meshes[LEAF_MESH], textures[TRUNK_TEX], textures[LEAF_TEX], false);
 					}
 					else if(rand >= 10){
 						drawRock(Model, prog, meshes[ROCK_MESH], textures[ROCK_TEX], glm::vec3(tree_pos.x, -1.05f, tree_pos.z), (3.0 + randFloat()), randInt(0, 16), randInt(0, 31));

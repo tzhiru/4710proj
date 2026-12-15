@@ -64,7 +64,7 @@ public:
 	bool grounded = true;
 	
 	// camera vars
-	float cam_speed_factor = 25.0f;
+	float cam_speed_factor = 50.0f; //25.0f;
 	float cam_sens = 0.1f;
 
 	// cursor 
@@ -78,7 +78,8 @@ public:
 	// misc
 	float sTheta = 0; // animation time
 
-	int biome = 50;
+	vec3 biome_coords = vec3(0, 0, 0);
+	float biome = 0;
 	int biome_increment = 10;
 	
 	Mover mover;	// block/chunk manager
@@ -311,7 +312,7 @@ public:
 		mover.meshes = meshes;
 		mover.textures = textures;
 		mover.initField();
-		mover.fieldInfo();
+		//mover.fieldInfo();
 	}
 	
 	vec3 calc_cam_direction(float pitch, float yaw)
@@ -435,32 +436,41 @@ public:
 	}
 		
 	void checkPosition(){
-		
 		if(eye.z <= -BLOCKSIZE){
-			cout << "Blocking towards -Z. Biome: " << biome << endl;
+			biome_coords.z -= biome_increment;
+			updateBiome();
+			printf("Blocking towards -Z. Biome: (%f, %f) %f\n", biome_coords.x, biome_coords.z, biome);
 			mover.move('z', 0);
 			eye.z = 0.0f;
-			cout << eye.x << " " << eye.z << endl;
-		}else if (eye.z >= BLOCKSIZE){
-			cout << "Blocking towards +Z. Biome: " << biome << endl;
+		}
+		else if (eye.z >= BLOCKSIZE){
+			biome_coords.z += biome_increment;
+			updateBiome();
+			printf("Blocking towards +Z. Biome: (%f, %f) %f\n", biome_coords.x, biome_coords.z, biome);
 			mover.move('z', 1);
 			eye.z = 0.0f;
-			cout << eye.x << " " << eye.z << endl;
 		}
 		
 		if(eye.x <= -BLOCKSIZE){
-			cout << "Blocking towards -X. Biome: " << biome << endl;
+			biome_coords.x -= biome_increment;
+			updateBiome();
+			printf("Blocking towards -X. Biome: (%f, %f) %f\n", biome_coords.x, biome_coords.z, biome);
 			mover.move('x', 0);
 			eye.x = 0.0f;
-			cout << eye.x << " " << eye.z << endl;
-		}else if (eye.x >= BLOCKSIZE){
-			cout << "Blocking towards +X. Biome: " << biome << endl;
+		}
+		else if (eye.x >= BLOCKSIZE){
+			biome_coords.x += biome_increment;
+			updateBiome();
+			printf("Blocking towards +X. Biome: (%f, %f) %f\n", biome_coords.x, biome_coords.z, biome);
 			mover.move('x', 1);
 			eye.x = 0.0f;
-			cout << eye.x << " " << eye.z << endl;
 		}
 	}
-		
+	
+	void updateBiome(){
+		biome = (float)sqrt((biome_coords.x * biome_coords.x) + (biome_coords.z * biome_coords.z));
+	}
+	
 	void render() {
 		// Get current frame buffer size.
 		int width, height;
@@ -525,7 +535,7 @@ public:
 		Model->pushMatrix();	 // skybox sphere
 		Model->scale(vec3(30.0));
 		setModel(texProg, Model);
-		sphere.mesh[0]->draw(texProg);
+		//sphere.mesh[0]->draw(texProg); // draw skybox
 		Model->popMatrix();
 		texProg->unbind();
 		glDepthMask(GL_TRUE);
