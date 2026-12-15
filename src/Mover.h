@@ -42,6 +42,8 @@ public:
 	);
 	
 	void Mover::fieldInfo(void);
+	
+	std::vector<glm::vec3> Mover::getCollisionPoints(void);
 
 private:
 

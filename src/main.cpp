@@ -9,6 +9,7 @@
 #include <chrono>
 #include <ctime>
 #include <cstdlib>
+#include <algorithm>
 
 #include "GLSL.h"
 #include "Program.h"
@@ -83,6 +84,8 @@ public:
 	int biome_increment = 10;
 	
 	Mover mover;	// block/chunk manager
+	
+	vector<vec3> collisions;
 	
 	void keyCallback(GLFWwindow *window, int key, int scancode, int action, int mods)
 	{
@@ -434,7 +437,7 @@ public:
 	void setLightDir(shared_ptr<Program> shader){
 		glUniform3f(shader->getUniform("lightDir"), -0.8f, -1.0f, -0.5f);
 	}
-		
+	
 	void checkPosition(){
 		if(eye.z <= -BLOCKSIZE){
 			biome_coords.z -= biome_increment;
@@ -442,6 +445,7 @@ public:
 			printf("Blocking towards -Z. Biome: (%f, %f) %f\n", biome_coords.x, biome_coords.z, biome);
 			mover.move('z', 0);
 			eye.z = 0.0f;
+			updateCollisions();
 		}
 		else if (eye.z >= BLOCKSIZE){
 			biome_coords.z += biome_increment;
@@ -449,6 +453,7 @@ public:
 			printf("Blocking towards +Z. Biome: (%f, %f) %f\n", biome_coords.x, biome_coords.z, biome);
 			mover.move('z', 1);
 			eye.z = 0.0f;
+			updateCollisions();
 		}
 		
 		if(eye.x <= -BLOCKSIZE){
@@ -457,6 +462,7 @@ public:
 			printf("Blocking towards -X. Biome: (%f, %f) %f\n", biome_coords.x, biome_coords.z, biome);
 			mover.move('x', 0);
 			eye.x = 0.0f;
+			updateCollisions();
 		}
 		else if (eye.x >= BLOCKSIZE){
 			biome_coords.x += biome_increment;
@@ -464,11 +470,28 @@ public:
 			printf("Blocking towards +X. Biome: (%f, %f) %f\n", biome_coords.x, biome_coords.z, biome);
 			mover.move('x', 1);
 			eye.x = 0.0f;
+			updateCollisions();
 		}
+		checkCollisions();
 	}
 	
 	void updateBiome(){
+		// distance from center (origin)
 		biome = (float)sqrt((biome_coords.x * biome_coords.x) + (biome_coords.z * biome_coords.z));
+	}
+	
+	void checkCollisions(){
+		vec3 offset_eye = vec3(eye.x, 0.1f, eye.z);
+		if(find(collisions.begin(), collisions.end(), offset_eye) != collisions.end()){
+			printf("COLLISION AT %f, %f, %f\n", offset_eye.x, offset_eye.y, offset_eye.z);
+		}
+	}
+	
+	void updateCollisions(){
+		// empty accumulated collision points, and add the new ones.
+		// only run when blocks change.
+		collisions.clear();
+		collisions = mover.getCollisionPoints();
 	}
 	
 	void render() {
@@ -533,9 +556,9 @@ public:
 		glUniform1i(texProg->getUniform("bp"), 0);
 		tex_sky->bind(texProg->getUniform("Texture0"));
 		Model->pushMatrix();	 // skybox sphere
-		Model->scale(vec3(30.0));
+		Model->scale(vec3(60.0));
 		setModel(texProg, Model);
-		//sphere.mesh[0]->draw(texProg); // draw skybox
+		sphere.mesh[0]->draw(texProg); // draw skybox
 		Model->popMatrix();
 		texProg->unbind();
 		glDepthMask(GL_TRUE);

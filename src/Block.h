@@ -15,7 +15,7 @@
 #include "Texture.h"
 #include "resource_codes.h"
 
-#define BLOCKSIZE 20
+#define BLOCKSIZE 26
 
 #define MIN(a, b) ((a) < (b) ? (a) : (b)) 
 #define MAX(a, b) ((a) > (b) ? (a) : (b)) 
@@ -56,6 +56,8 @@ public:
 	
 	std::vector<Mesh> meshes; 
 	std::vector<std::shared_ptr<Texture>> textures;
+	
+	std::vector<glm::vec3> coll;
 
 private:
 
@@ -66,6 +68,8 @@ private:
 	int biome = 0;
 	
 	bool setBiome = false;
+	
+	bool firstDraw = true;
 	
 	std::vector<glm::vec2> poisson;
 	bool setPoisson = false;
