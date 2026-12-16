@@ -37,7 +37,6 @@ public:
 		std::shared_ptr<MatrixStack> Model, 
 		std::shared_ptr<Program> prog,
 		float time,
-		int progflag,
 		int biome
 	);
 	

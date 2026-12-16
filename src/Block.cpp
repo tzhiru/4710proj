@@ -8,20 +8,14 @@ void Block::draw(
 	std::shared_ptr<MatrixStack> Model, 
 	std::shared_ptr<Program> prog,
 	float time,
-	int progflag,
 	int b
 ){
-	//initPoisson(100, -1.0f);
 	srand(seed);
 	if(!setBiome){ // set biome indicator if not already (first draw)
 		biome = b;
 		setBiome = true;
 	}
-	if(progflag == 1){ // No texture
-		drawUnTex(Model, prog);
-	}else if(progflag == 2){ // Textured
-		drawTex(Model, prog, time);
-	}
+	drawTex(Model, prog, time);
 }
 
 void Block::drawTex(
@@ -85,13 +79,6 @@ void Block::drawTex(
 		}
 		
 	}
-}
-
-void Block::drawUnTex(
-	std::shared_ptr<MatrixStack> Model, 
-	std::shared_ptr<Program> prog
-){
-	//drawCube(Model, prog, meshes[0], pos, glm::vec3(1.0f * BLOCKSIZE, 0.5f, 1.0f * BLOCKSIZE), temp);
 }
 
 void Block::initPoisson(int numPoints, float minDist){

@@ -51,7 +51,6 @@ public:
 		std::shared_ptr<MatrixStack> Model, 
 		std::shared_ptr<Program> prog,
 		float time,
-		int progflag,
 		int b
 	);
 	
@@ -71,11 +70,6 @@ private:
 	std::vector<glm::vec2> poisson;
 	bool setPoisson = false;
 	
-	void drawUnTex(
-		std::shared_ptr<MatrixStack> Model, 
-		std::shared_ptr<Program> prog
-	);
-
 	void drawTex(
 		std::shared_ptr<MatrixStack> Model, 
 		std::shared_ptr<Program> prog,

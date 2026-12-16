@@ -39,7 +39,7 @@ public:
 
 	WindowManager * windowManager = nullptr;
 
-	std::shared_ptr<Program> prog, texProg, shadow;
+	std::shared_ptr<Program> texProg, shadow;
 	
 	vector<Mesh> meshes;
 	vector<shared_ptr<Texture>> textures;
@@ -56,7 +56,7 @@ public:
 	vec3 lightDirection = vec3(-0.2f, -1.0f, 0.8f);
 
 	// camera
-	vec3 eye = vec3(0.0f, 0.0f, 0.0f); // (starting) position
+	vec3 eye = vec3(BLOCKSIZE/2, 0.0f, BLOCKSIZE/2); // vec3(0.0f, 0.0f, 0.0f); // (starting) position
 	vec3 center = vec3(0.0f, 0.0f, -1.0f); // "target" / front
 	vec3 up = vec3(0.0f, 1.0f, 0.0f); // right axis
 	float cam_pitch = 0.0f; // phi
@@ -173,23 +173,6 @@ public:
 		glClearColor(.855f, .886f, .89f, 1.0f);
 		// Enable z-buffer test.
 		glEnable(GL_DEPTH_TEST);
-
-		// Initialize the GLSL program that we will use for local shading
-		prog = make_shared<Program>();
-		prog->setVerbose(true);
-		prog->setShaderNames(resourceDirectory + "/shaders/simple_vert.glsl", resourceDirectory + "/shaders/simple_frag.glsl");
-		prog->init();
-		prog->addUniform("P");
-		prog->addUniform("V");
-		prog->addUniform("M");
-		prog->addUniform("MatAmb");
-		prog->addUniform("MatDif");
-		prog->addUniform("MatSpec");
-		prog->addUniform("MatShine");
-		prog->addUniform("lightColor");
-		prog->addUniform("lightDir");
-		prog->addAttribute("vertPos");
-		prog->addAttribute("vertNor");
 
 		// Initialize the GLSL program that we will use for texture mapping
 		texProg = make_shared<Program>();
@@ -333,9 +316,6 @@ public:
 	{
 		cube.load(resourceDirectory, "/tex_cube.obj");
 		sphere.load(resourceDirectory, "/sphereWTex.obj");
-		// comm.load(resourceDirectory, "/comm.obj");
-		// sign.load(resourceDirectory, "/stop.obj");
-		// tower.load(resourceDirectory, "/tower.obj");
 		tree_trunk.load(resourceDirectory, "/maple_stem.obj");
 		tree_leaf.load(resourceDirectory, "/maple_leaves.obj");
 		rock.load(resourceDirectory, "/rock.obj");
@@ -529,16 +509,6 @@ public:
 		// Apply perspective projection.
 		Projection->pushMatrix();
 		Projection->perspective(45.0f, aspect, 0.01f, 100.0f);
-
-		prog->bind();
-		glUniformMatrix4fv(prog->getUniform("P"), 1, GL_FALSE, value_ptr(Projection->topMatrix()));
-		setView(prog, false);
-		setLightDir(prog);
-		glUniform3f(prog->getUniform("lightColor"), 1.0f, 1.0f, 1.0f);
-		
-		//mover.draw(Model, prog, sTheta, 1, biome);
-		
-		prog->unbind();
 		
 		// ground
 		if(biome >= THRESHOLD){
@@ -563,7 +533,7 @@ public:
 		glUniform1i(texProg->getUniform("flip"), 0);
 		glUniform1i(texProg->getUniform("bp"), 1);
 		
-		mover.draw(Model, texProg, sTheta, 2, biome);
+		mover.draw(Model, texProg, sTheta, biome);
 
 		texProg->unbind();
 		
