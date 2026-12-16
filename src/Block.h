@@ -16,6 +16,7 @@
 #include "resource_codes.h"
 
 #define BLOCKSIZE 20
+#define THRESHOLD 50
 
 #define MIN(a, b) ((a) < (b) ? (a) : (b)) 
 #define MAX(a, b) ((a) > (b) ? (a) : (b)) 

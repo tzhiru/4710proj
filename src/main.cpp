@@ -50,7 +50,8 @@ public:
 	int g_GiboLen;
 	GLuint GroundVertexArrayID;
 	
-	shared_ptr<Texture> tex_ground, tex_sky, tex_bark, tex_leaf, tex_rock, white_tile, b1, b2, b3, b4;
+	shared_ptr<Texture> tex_ground, tex_sky, tex_bark, tex_leaf, tex_rock, white_tile, road;
+	shared_ptr<Texture> u1, u2, u3, u4, u5, u6, u7, u8;
 	
 	vec3 lightDirection = vec3(-0.2f, -1.0f, 0.8f);
 
@@ -259,31 +260,73 @@ public:
   		white_tile->setUnit(5);
   		white_tile->setWrapModes(GL_REPEAT, GL_REPEAT);
 		
-		b1 = make_shared<Texture>();
-  		b1->setFilename(resourceDirectory + "/textures/brick.jpg");
-  		b1->init();
-  		b1->setUnit(6);
-  		b1->setWrapModes(GL_REPEAT, GL_REPEAT);
+		u1 = make_shared<Texture>();
+  		u1->setFilename(resourceDirectory + "/textures/windows.jpg");
+  		u1->init();
+  		u1->setUnit(6);
+  		u1->setWrapModes(GL_REPEAT, GL_REPEAT);
 		
-		b2 = make_shared<Texture>();
-  		b2->setFilename(resourceDirectory + "/textures/cinder.jpg");
-  		b2->init();
-  		b2->setUnit(7);
-  		b2->setWrapModes(GL_REPEAT, GL_REPEAT);
+		u2 = make_shared<Texture>();
+  		u2->setFilename(resourceDirectory + "/textures/windows2.jpg");
+  		u2->init();
+  		u2->setUnit(7);
+  		u2->setWrapModes(GL_REPEAT, GL_REPEAT);
 		
-		b3 = make_shared<Texture>();
-  		b3->setFilename(resourceDirectory + "/textures/windows.jpg");
-  		b3->init();
-  		b3->setUnit(8);
-  		b3->setWrapModes(GL_REPEAT, GL_REPEAT);
+		u3 = make_shared<Texture>();
+  		u3->setFilename(resourceDirectory + "/textures/windows3.jpg");
+  		u3->init();
+  		u3->setUnit(8);
+  		u3->setWrapModes(GL_REPEAT, GL_REPEAT);
+		
+		u4 = make_shared<Texture>();
+  		u4->setFilename(resourceDirectory + "/textures/windows4.jpg");
+  		u4->init();
+  		u4->setUnit(9);
+  		u4->setWrapModes(GL_REPEAT, GL_REPEAT);
+		
+		u5 = make_shared<Texture>();
+  		u5->setFilename(resourceDirectory + "/textures/windows5.jpg");
+  		u5->init();
+  		u5->setUnit(10);
+  		u5->setWrapModes(GL_REPEAT, GL_REPEAT);
+		
+		u6 = make_shared<Texture>();
+  		u6->setFilename(resourceDirectory + "/textures/windows6.jpg");
+  		u6->init();
+  		u6->setUnit(11);
+  		u6->setWrapModes(GL_REPEAT, GL_REPEAT);
+		
+		u7 = make_shared<Texture>();
+  		u7->setFilename(resourceDirectory + "/textures/windows7.jpg");
+  		u7->init();
+  		u7->setUnit(12);
+  		u7->setWrapModes(GL_REPEAT, GL_REPEAT);
+		
+		u8 = make_shared<Texture>();
+  		u8->setFilename(resourceDirectory + "/textures/windows8.jpg");
+  		u8->init();
+  		u8->setUnit(13);
+  		u8->setWrapModes(GL_REPEAT, GL_REPEAT);
+		
+		road = make_shared<Texture>();
+  		road->setFilename(resourceDirectory + "/textures/road13.jpg");
+  		road->init();
+  		road->setUnit(14);
+  		road->setWrapModes(GL_REPEAT, GL_REPEAT);
 		
 		textures.push_back(tex_bark); 	// 0
 		textures.push_back(tex_leaf); 	// 1
 		textures.push_back(tex_rock); 	// 2
 		textures.push_back(white_tile);	// 3
-		textures.push_back(b1);
-		textures.push_back(b2);
-		textures.push_back(b3);
+		textures.push_back(u1);			// 4
+		textures.push_back(u2);
+		textures.push_back(u3);
+		textures.push_back(u4);
+		textures.push_back(u5);
+		textures.push_back(u6);
+		textures.push_back(u7);
+		textures.push_back(u8);			// 11
+		textures.push_back(road);
 	}
 
 	void initGeom(const std::string& resourceDirectory)
@@ -330,7 +373,7 @@ public:
 
 		float g_groundSize = 70;
 		float g_groundY = -0.25f;
-		float tiles = 20.0f; // times texture repeats
+		float tiles = 30.0f; // times texture repeats
 
   		// A x-z plane at y = g_groundY of dimension [-g_groundSize, g_groundSize]^2
 		float GrndPos[] = {
@@ -498,16 +541,18 @@ public:
 		prog->unbind();
 		
 		// ground
-		texProg->bind();
-		glUniformMatrix4fv(texProg->getUniform("P"), 1, GL_FALSE, value_ptr(Projection->topMatrix()));
-		setView(texProg, false);
-		glUniformMatrix4fv(texProg->getUniform("M"), 1, GL_FALSE, value_ptr(Model->topMatrix()));
-		glUniform3f(texProg->getUniform("lightColor"), 1.0f, 1.0f, 1.0f);
-		setLightDir(texProg);
-		glUniform1i(texProg->getUniform("flip"), 0);
-		glUniform1i(texProg->getUniform("bp"), 0);
-		drawGround(texProg);		
-		texProg->unbind();
+		if(biome >= THRESHOLD){
+			texProg->bind();
+			glUniformMatrix4fv(texProg->getUniform("P"), 1, GL_FALSE, value_ptr(Projection->topMatrix()));
+			setView(texProg, false);
+			glUniformMatrix4fv(texProg->getUniform("M"), 1, GL_FALSE, value_ptr(Model->topMatrix()));
+			glUniform3f(texProg->getUniform("lightColor"), 1.0f, 1.0f, 1.0f);
+			setLightDir(texProg);
+			glUniform1i(texProg->getUniform("flip"), 0);
+			glUniform1i(texProg->getUniform("bp"), 0);
+			drawGround(texProg);		
+			texProg->unbind();
+		}
 		
 		texProg->bind();
 		glUniformMatrix4fv(texProg->getUniform("P"), 1, GL_FALSE, value_ptr(Projection->topMatrix()));
@@ -533,9 +578,9 @@ public:
 		glUniform1i(texProg->getUniform("bp"), 0);
 		tex_sky->bind(texProg->getUniform("Texture0"));
 		Model->pushMatrix();	 // skybox sphere
-		Model->scale(vec3(30.0));
+		Model->scale(vec3(80.0));
 		setModel(texProg, Model);
-		//sphere.mesh[0]->draw(texProg); // draw skybox
+		sphere.mesh[0]->draw(texProg); // draw skybox
 		Model->popMatrix();
 		texProg->unbind();
 		glDepthMask(GL_TRUE);

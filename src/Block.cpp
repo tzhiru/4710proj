@@ -3,8 +3,6 @@
 #include "PoissonGenerator.h"
 #define POISSON_PROGRESS_INDICATOR 1
 
-#define THRESHOLD 50
-
 // Always called 
 void Block::draw(
 	std::shared_ptr<MatrixStack> Model, 
@@ -31,10 +29,9 @@ void Block::drawTex(
 	std::shared_ptr<Program> prog,
 	float time
 ){
-	//textures[temp]->bind(prog->getUniform("Texture0"));
-	//drawCube(Model, prog, meshes[0], pos, glm::vec3(1.0f * BLOCKSIZE, 0.5f, 1.0f * BLOCKSIZE), temp);
-	//if(biome < THRESHOLD){
-	if(false){
+	if(biome < THRESHOLD){
+		textures[ROAD_TEX]->bind(prog->getUniform("Texture0"));
+		drawCube(Model, prog, meshes[0], pos, glm::vec3(1.0f * BLOCKSIZE, 0.5f, 1.0f * BLOCKSIZE), ROAD_TEX);
 		int road_rad = 3; //+ (biome / 10);
 		int numPoints = 200 - biome;
 		initPoisson(numPoints, -1.0f);
@@ -47,7 +44,7 @@ void Block::drawTex(
 				
 				int type = randInt(CITYTEX, LASTCITYTEX);
 				textures[type]->bind(prog->getUniform("Texture0"));
-				SetMaterial(prog, 1);
+				SetMaterial(prog, 8);
 				
 				glm::vec3 curr_pos = glm::vec3(pos.x + poisson[i].x, pos.y + height/2, pos.z + poisson[i].y);
 				drawCube(Model, prog, meshes[CUBE_MESH], curr_pos, scale, 1);

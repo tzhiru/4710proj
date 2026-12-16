@@ -11,5 +11,7 @@
 #define ROCK_TEX 2
 #define TURBINE_TEX 3
 
+#define ROAD_TEX 12
+
 #define CITYTEX 4
-#define LASTCITYTEX 6
+#define LASTCITYTEX 11
