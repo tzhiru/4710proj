@@ -126,7 +126,18 @@ public:
 		if((key == GLFW_KEY_A || key == GLFW_KEY_W || key == GLFW_KEY_D || key == GLFW_KEY_S) && action == GLFW_PRESS){
 			cout << "Eye position: " << eye.x << " " << eye.y << " "  << eye.z << " " << endl;
 		}
-		checkPosition();
+		if(action == GLFW_PRESS){
+			checkPosition();
+		}
+		if (key == GLFW_KEY_L && action == GLFW_PRESS) {
+			printf("Check coll\n");
+			for(int i = 0; i < collisions.size(); i++){
+				printf("Check coll: (%f, %f, %f)\n", collisions[i].x, collisions[i].y, collisions[i].z);
+			}
+			for(int i = 0; i < mover.field[10].coll.size(); i++){
+				printf("Check 10 coll: (%f, %f, %f)\n", mover.field[10].coll[i].x, mover.field[10].coll[i].y, mover.field[10].coll[i].z);
+			}
+		}
 	}
 
 	void mouseCallback(GLFWwindow *window, int button, int action, int mods)
@@ -448,6 +459,7 @@ public:
 			printf("Blocking towards -Z. Biome: (%f, %f) %f\n", biome_coords.x, biome_coords.z, biome);
 			mover.move('z', 0);
 			eye.z = 0.0f;
+			c();
 		}
 		else if (eye.z >= BLOCKSIZE){
 			biome_coords.z += biome_increment;
@@ -455,6 +467,7 @@ public:
 			printf("Blocking towards +Z. Biome: (%f, %f) %f\n", biome_coords.x, biome_coords.z, biome);
 			mover.move('z', 1);
 			eye.z = 0.0f;
+			c();
 		}
 		
 		if(eye.x <= -BLOCKSIZE){
@@ -463,6 +476,7 @@ public:
 			printf("Blocking towards -X. Biome: (%f, %f) %f\n", biome_coords.x, biome_coords.z, biome);
 			mover.move('x', 0);
 			eye.x = 0.0f;
+			c();
 		}
 		else if (eye.x >= BLOCKSIZE){
 			biome_coords.x += biome_increment;
@@ -470,6 +484,7 @@ public:
 			printf("Blocking towards +X. Biome: (%f, %f) %f\n", biome_coords.x, biome_coords.z, biome);
 			mover.move('x', 1);
 			eye.x = 0.0f;
+			c();
 		}
 		checkCollisions();
 	}
@@ -480,16 +495,18 @@ public:
 	}
 	
 	void checkCollisions(){
-		//vec3 offset_eye = vec3(eye.x, 0.1f, eye.z);
-		if(eye.x > 0 && eye.z > 0){ 		// pos pos ... 10
-			collisions = updateCollisions(10, vec3(BLOCKSIZE/2, -1.4f, BLOCKSIZE/2));
-		}else if(eye.x < 0 && eye.z > 0){	// negative pos ... 9
-			collisions = updateCollisions(9, vec3(-BLOCKSIZE/2, -1.4f, BLOCKSIZE/2));
-		}else if (eye.x < 0 && eye.z < 0){	// negative negative ... 5
-			collisions = updateCollisions(5, vec3(-BLOCKSIZE/2, -1.4f, -BLOCKSIZE/2));
-		}else if (eye.x > 0 && eye.z < 0){	// pos negative ... 6
-			collisions = updateCollisions(6, vec3(BLOCKSIZE/2, -1.4f, -BLOCKSIZE/2));
-		}
+		// if(eye.x >= 0 && eye.z >= 0){ 		// pos pos ... 10
+			// collisions = updateCollisions(10, vec3(1, 1, 1));
+		// }
+		// else if(eye.x < 0 && eye.z >= 0){	// negative pos ... 9
+			// collisions = updateCollisions(9, vec3(-1, 1, 1));
+		// }
+		// else if (eye.x < 0 && eye.z < 0){	// negative negative ... 5
+			// collisions = updateCollisions(5, vec3(-1, 1, -1));
+		// }
+		// else if (eye.x >= 0 && eye.z < 0){	// pos negative ... 6
+			// collisions = updateCollisions(6, vec3(1, 1, -1));
+		// }
 
 		for(int i = 0; i < collisions.size(); i++){
 			if(
@@ -501,18 +518,41 @@ public:
 		}
 	}
 	
-	vector<vec3> updateCollisions(int block, vec3 pos){
-		vector<vec3> points;
-		//printf("Updating points with block %d\n", block);
+	void c(void){
+		collisions.clear();
+		updateCollisions(10, vec3(1, 1, 1));
+		updateCollisions(9, vec3(-1, 1, 1));
+		updateCollisions(5, vec3(-1, 1, -1));
+		updateCollisions(6, vec3(1, 1, -1));
+	}
+	
+	void updateCollisions(int block, vec3 pos){
+		printf("Updating points with block %d\n", block);
 		for (int i = 0; i < (mover.field[block].coll).size(); i++){
 			vec3 point = mover.field[block].coll[i];
-			vec3 world_point = vec3((point.x + pos.x), (point.y + pos.y), (point.z + pos.z));
+			//vec3 world_point = vec3((point.x + pos.x), (point.y + pos.y), (point.z + pos.z));
+			//vec3 world_point = vec3((point.x + mover.field[block].getPos().x), 1.0f, (point.z + mover.field[block].getPos().z));
+			vec3 world_point = vec3((point.x * pos.x), 1.0f, (point.z * pos.z));
+			collisions.push_back(world_point);
+			printf("Coll point: (%f, %f, %f) -> (%f, %f, %f)\n", point.x, point.y, point.z, world_point.x, world_point.y, world_point.z);
+		}
+	}
+	
+	/*
+	vector<vec3> updateCollisions(int block, vec3 pos){
+		vector<vec3> points;
+		printf("Updating points with block %d\n", block);
+		for (int i = 0; i < (mover.field[block].coll).size(); i++){
+			vec3 point = mover.field[block].coll[i];
+			//vec3 world_point = vec3((point.x + pos.x), (point.y + pos.y), (point.z + pos.z));
+			//vec3 world_point = vec3((point.x + mover.field[block].getPos().x), 1.0f, (point.z + mover.field[block].getPos().z));
+			vec3 world_point = vec3((point.x * pos.x), 1.0f, (point.z * pos.z));
 			points.push_back(world_point);
 			//printf("Coll point: (%f, %f, %f) -> (%f, %f, %f)\n", point.x, point.y, point.z, world_point.x, world_point.y, world_point.z);
 		}
 		return points;
 	}
-	
+	*/
 	void render() {
 		// Get current frame buffer size.
 		int width, height;

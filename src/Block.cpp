@@ -33,8 +33,8 @@ void Block::drawTex(
 	std::shared_ptr<Program> prog,
 	float time
 ){
-	//textures[temp]->bind(prog->getUniform("Texture0"));
-	//drawCube(Model, prog, meshes[0], pos, glm::vec3(1.0f * BLOCKSIZE, 0.5f, 1.0f * BLOCKSIZE), temp);
+	textures[rand() % 5]->bind(prog->getUniform("Texture0"));
+	drawCube(Model, prog, meshes[0], pos, glm::vec3(1.0f * BLOCKSIZE, 0.5f, 1.0f * BLOCKSIZE), rand() % 5);
 	//if(biome < THRESHOLD){
 	if(false){
 		int road_rad = 3; //+ (biome / 10);
@@ -43,7 +43,7 @@ void Block::drawTex(
 		for(int i = 0; i < poisson.size(); i++){
 			if((poisson[i].x > road_rad || poisson[i].x <= -road_rad) && (poisson[i].y > road_rad || poisson[i].y <= -road_rad)){
 				
-				float reach = (100- biome - 10) / 10;
+				float reach = (100 - biome - 10) / 10;
 				int height = randInt(reach, reach + 10);
 				glm::vec3 scale = glm::vec3(randInt(1, 3), height, randInt(1, 3));
 				
@@ -85,7 +85,7 @@ void Block::drawTex(
 						drawTree(Model, prog, tree_pos, meshes[TRUNK_MESH], meshes[LEAF_MESH], textures[TRUNK_TEX], textures[TURBINE_TEX], false);
 						if(first){
 							coll.push_back(local_pos);
-							//printf("%f, %f\n", local_pos.x, local_pos.y);
+							printf("block add: %f, %f\n", local_pos.x, local_pos.z);
 						}
 					}
 					else if(rand >= 20){	
