@@ -35,6 +35,7 @@ public:
 	};
 	
 	void setPos(glm::vec3 newPos){
+		coll.clear();
 		pos = newPos;
 	}
 		
@@ -69,10 +70,11 @@ private:
 	
 	bool setBiome = false;
 	
-	bool firstDraw = true;
-	
 	std::vector<glm::vec2> poisson;
+	
 	bool setPoisson = false;
+	
+	bool first = true;
 	
 	void drawUnTex(
 		std::shared_ptr<MatrixStack> Model, 

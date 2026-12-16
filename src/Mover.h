@@ -43,13 +43,12 @@ public:
 	
 	void Mover::fieldInfo(void);
 	
-	std::vector<glm::vec3> Mover::getCollisionPoints(void);
+	std::vector<Block> field;
 
 private:
 
 	bool field_init = false;
 	
-	std::vector<Block> field;
 	std::vector<glm::vec3> coords;
 	
 	void shift(int loc, int now);

@@ -15,7 +15,6 @@ void Block::draw(
 ){
 	//initPoisson(100, -1.0f);
 	srand(seed);
-	coll.clear();
 	if(!setBiome){ // set biome indicator if not already (first draw)
 		biome = b;
 		setBiome = true;
@@ -25,6 +24,8 @@ void Block::draw(
 	}else if(progflag == 2){ // Textured
 		drawTex(Model, prog, time);
 	}
+	
+	if(first){first = false;}
 }
 
 void Block::drawTex(
@@ -63,12 +64,15 @@ void Block::drawTex(
 		int count = 0;
 		glm::vec3 last_turbine = glm::vec3(0, -100, 0);
 		
-		for(int x = (pos.x - BLOCKSIZE/2); x < (pos.x + BLOCKSIZE/2); x++){
-			for(int z = (pos.z - BLOCKSIZE/2); z < (pos.z + BLOCKSIZE/2); z++){
+		// for(int x = (pos.x - BLOCKSIZE/2); x < (pos.x + BLOCKSIZE/2); x++){
+			// for(int z = (pos.z - BLOCKSIZE/2); z < (pos.z + BLOCKSIZE/2); z++){
+		for(int x = 0; x < BLOCKSIZE; x++){
+			for(int z = 0; z < BLOCKSIZE; z++){
 				
 				if(randInt() <= density){		// should we draw something here ?
 					
-					glm::vec3 tree_pos = glm::vec3(x + randFloat(2), 0.1f, z + randFloat(2));
+					glm::vec3 local_pos = glm::vec3(x + randFloat(2), 0.1f, z + randFloat(2));
+					glm::vec3 tree_pos = glm::vec3(x + (pos.x - BLOCKSIZE/2) + randFloat(2), 0.1f, z + (pos.z - BLOCKSIZE/2) + randFloat(2));
 					int rand = randInt();
 					
 					if(turbines && rand >= 90 && count <= 8 && (glm::distance(last_turbine, tree_pos) > 5.0f)){
@@ -79,10 +83,10 @@ void Block::drawTex(
 					}
 					else if(rand >= 95){
 						drawTree(Model, prog, tree_pos, meshes[TRUNK_MESH], meshes[LEAF_MESH], textures[TRUNK_TEX], textures[TURBINE_TEX], false);
-						coll.push_back(tree_pos);
-						// if(firstDraw){
-							// coll.push_back(tree_pos);
-						// }
+						if(first){
+							coll.push_back(local_pos);
+							//printf("%f, %f\n", local_pos.x, local_pos.y);
+						}
 					}
 					else if(rand >= 20){	
 						drawTree(Model, prog, tree_pos, meshes[TRUNK_MESH], meshes[LEAF_MESH], textures[TRUNK_TEX], textures[LEAF_TEX], false);

@@ -10,6 +10,7 @@
 #include <ctime>
 #include <cstdlib>
 #include <algorithm>
+#include <cmath>
 
 #include "GLSL.h"
 #include "Program.h"
@@ -87,6 +88,8 @@ public:
 	
 	vector<vec3> collisions;
 	
+	bool first = true;
+	
 	void keyCallback(GLFWwindow *window, int key, int scancode, int action, int mods)
 	{
 		float camSpeed = cam_speed_factor * time_delta;
@@ -115,7 +118,7 @@ public:
 		}
 		if (key == GLFW_KEY_R && action == GLFW_PRESS) {
 			grounded = !grounded;
-			cout << "Flight toggled"<< !grounded << endl;
+			cout << "Flight toggled: "<< !grounded << endl;
 		}
 		if(grounded){
 			eye[1] = 0.0f; // keep on y-axis
@@ -445,7 +448,6 @@ public:
 			printf("Blocking towards -Z. Biome: (%f, %f) %f\n", biome_coords.x, biome_coords.z, biome);
 			mover.move('z', 0);
 			eye.z = 0.0f;
-			updateCollisions();
 		}
 		else if (eye.z >= BLOCKSIZE){
 			biome_coords.z += biome_increment;
@@ -453,7 +455,6 @@ public:
 			printf("Blocking towards +Z. Biome: (%f, %f) %f\n", biome_coords.x, biome_coords.z, biome);
 			mover.move('z', 1);
 			eye.z = 0.0f;
-			updateCollisions();
 		}
 		
 		if(eye.x <= -BLOCKSIZE){
@@ -462,7 +463,6 @@ public:
 			printf("Blocking towards -X. Biome: (%f, %f) %f\n", biome_coords.x, biome_coords.z, biome);
 			mover.move('x', 0);
 			eye.x = 0.0f;
-			updateCollisions();
 		}
 		else if (eye.x >= BLOCKSIZE){
 			biome_coords.x += biome_increment;
@@ -470,7 +470,6 @@ public:
 			printf("Blocking towards +X. Biome: (%f, %f) %f\n", biome_coords.x, biome_coords.z, biome);
 			mover.move('x', 1);
 			eye.x = 0.0f;
-			updateCollisions();
 		}
 		checkCollisions();
 	}
@@ -481,17 +480,37 @@ public:
 	}
 	
 	void checkCollisions(){
-		vec3 offset_eye = vec3(eye.x, 0.1f, eye.z);
-		if(find(collisions.begin(), collisions.end(), offset_eye) != collisions.end()){
-			printf("COLLISION AT %f, %f, %f\n", offset_eye.x, offset_eye.y, offset_eye.z);
+		//vec3 offset_eye = vec3(eye.x, 0.1f, eye.z);
+		if(eye.x > 0 && eye.z > 0){ 		// pos pos ... 10
+			collisions = updateCollisions(10, vec3(BLOCKSIZE/2, -1.4f, BLOCKSIZE/2));
+		}else if(eye.x < 0 && eye.z > 0){	// negative pos ... 9
+			collisions = updateCollisions(9, vec3(-BLOCKSIZE/2, -1.4f, BLOCKSIZE/2));
+		}else if (eye.x < 0 && eye.z < 0){	// negative negative ... 5
+			collisions = updateCollisions(5, vec3(-BLOCKSIZE/2, -1.4f, -BLOCKSIZE/2));
+		}else if (eye.x > 0 && eye.z < 0){	// pos negative ... 6
+			collisions = updateCollisions(6, vec3(BLOCKSIZE/2, -1.4f, -BLOCKSIZE/2));
+		}
+
+		for(int i = 0; i < collisions.size(); i++){
+			if(
+			(abs(eye.x - collisions[i].x) < 1.0f) &&
+			(abs(eye.y - collisions[i].y) < 2.0f) &&
+			(abs(eye.z - collisions[i].z) < 1.0f)){
+				printf("COLLISION W/ (%f, %f, %f)\n", collisions[i].x, collisions[i].y, collisions[i].z);
+			}
 		}
 	}
 	
-	void updateCollisions(){
-		// empty accumulated collision points, and add the new ones.
-		// only run when blocks change.
-		collisions.clear();
-		collisions = mover.getCollisionPoints();
+	vector<vec3> updateCollisions(int block, vec3 pos){
+		vector<vec3> points;
+		//printf("Updating points with block %d\n", block);
+		for (int i = 0; i < (mover.field[block].coll).size(); i++){
+			vec3 point = mover.field[block].coll[i];
+			vec3 world_point = vec3((point.x + pos.x), (point.y + pos.y), (point.z + pos.z));
+			points.push_back(world_point);
+			//printf("Coll point: (%f, %f, %f) -> (%f, %f, %f)\n", point.x, point.y, point.z, world_point.x, world_point.y, world_point.z);
+		}
+		return points;
 	}
 	
 	void render() {
@@ -541,7 +560,13 @@ public:
 		glUniform1i(texProg->getUniform("flip"), 0);
 		glUniform1i(texProg->getUniform("bp"), 1);
 		
+		drawTree(Model, texProg, vec3(10, 5, 10), meshes[TRUNK_MESH], meshes[LEAF_MESH], textures[TRUNK_TEX], textures[TURBINE_TEX], false);
+		
 		mover.draw(Model, texProg, sTheta, 2, biome);
+		// if(first){
+			// updateCollisions();
+			// first = false;
+		// }
 
 		texProg->unbind();
 		
@@ -570,7 +595,6 @@ public:
 		float current = glfwGetTime();
 		time_delta = current - time_last;
 		time_last = current;
-
 	}
 };
 

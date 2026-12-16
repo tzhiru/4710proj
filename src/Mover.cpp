@@ -96,22 +96,3 @@ void Mover::fieldInfo(void){
 		printf("i: %d // seed: %d\n", i, field[i].getSeed());
 	}
 }
-
-std::vector<glm::vec3> Mover::getCollisionPoints(void){
-	std::vector<glm::vec3> points;
-	// points.insert(points.end(), (field[5].coll).begin(), (field[5].coll).end());
-	// points.insert(points.end(), (field[6].coll).begin(), (field[6].coll).end());
-	// points.insert(points.end(), (field[9].coll).begin(), (field[9].coll).end());
-	// points.insert(points.end(), (field[10].coll).begin(), (field[10].coll).end());
-	for(int i = 0; i < 16; i++){
-		points.insert(points.end(), (field[i].coll).begin(), (field[i].coll).end());
-		for(int j = 0; j < (field[i].coll).size(); j++){
-			printf("i: %d. (%f, %f, %f)\n", i, (field[i].coll[j]).x, (field[i].coll[j]).y, (field[i].coll[j]).z);
-		}
-	}
-	// printf("Mover collision points: \n");
-	// for(int i = 0; i < points.size(); i++){
-		// printf("(%f, %f, %f)\n", points[i].x, points[i].y, points[i].z);
-	// }
-	return points;
-}	
