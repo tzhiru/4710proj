@@ -1,5 +1,31 @@
 #include "MeshDrawer.h"
 
+void drawSunflower(
+	std::shared_ptr<MatrixStack> Model, 
+	std::shared_ptr<Program> prog, 
+	glm::vec3 pos,
+	Mesh stem,
+	Mesh petal,
+	std::shared_ptr<Texture> stem_tex,
+	std::shared_ptr<Texture> petal_tex
+	){
+	Model->pushMatrix();
+	
+	SetMaterial(prog, 7);
+	float scale = stem.get_scale();
+	Model->scale(scale);
+	Model->translate(pos);
+	Model->translate(glm::vec3(0, -1.45f, 0));
+	setModel(prog, Model);
+	
+	stem_tex->bind(prog->getUniform("Texture0"));
+	stem.draw_all(prog);
+	petal_tex->bind(prog->getUniform("Texture0"));
+	petal.draw_all(prog);
+
+	Model->popMatrix();
+}
+	
 void drawRock(
 	std::shared_ptr<MatrixStack> Model, 
 	std::shared_ptr<Program> prog, 

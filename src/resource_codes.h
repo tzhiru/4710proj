@@ -5,6 +5,7 @@
 #define LEAF_MESH 2
 #define ROCK_MESH 3
 #define TURBINE_MESH 4
+#define SUNF_MESH 5
 
 #define TRUNK_TEX 0
 #define LEAF_TEX 1

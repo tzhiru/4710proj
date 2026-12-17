@@ -33,20 +33,25 @@ public:
 	void initField(void);
 	void move(char axis, int dir);
 	
+	void updateColls(void);
+	void getColls(int block);
+	
 	void Mover::draw(
 		std::shared_ptr<MatrixStack> Model, 
 		std::shared_ptr<Program> prog,
 		float time,
 		int biome
 	);
-	
-	void Mover::fieldInfo(void);
+		
+	std::vector<Block> field;
+	std::vector<glm::vec3> collisions;
 
 private:
 
 	bool field_init = false;
 	
-	std::vector<Block> field;
+	bool collflag = true;
+	
 	std::vector<glm::vec3> coords;
 	
 	void shift(int loc, int now);

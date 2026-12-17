@@ -57,6 +57,8 @@ public:
 	
 	std::vector<Mesh> meshes; 
 	std::vector<std::shared_ptr<Texture>> textures;
+	
+	std::vector<glm::vec3> coll;
 
 private:
 
@@ -69,7 +71,10 @@ private:
 	bool setBiome = false;
 	
 	std::vector<glm::vec2> poisson;
+	
 	bool setPoisson = false;
+	
+	bool first = true;
 	
 	void drawTex(
 		std::shared_ptr<MatrixStack> Model, 

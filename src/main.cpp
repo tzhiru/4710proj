@@ -9,6 +9,8 @@
 #include <chrono>
 #include <ctime>
 #include <cstdlib>
+#include <algorithm>
+#include <cmath>
 
 #include "GLSL.h"
 #include "Program.h"
@@ -43,15 +45,17 @@ public:
 	
 	vector<Mesh> meshes;
 	vector<shared_ptr<Texture>> textures;
+	vector<shared_ptr<Texture>> sky_tex;
 	
-	Mesh cube, sphere, tree_trunk, tree_leaf, rock, turbine;
+	Mesh cube, sphere, tree_trunk, tree_leaf, rock, turbine, sun_stem, sun_petal;
 
 	GLuint GrndBuffObj, GrndNorBuffObj, GrndTexBuffObj, GIndxBuffObj;
 	int g_GiboLen;
 	GLuint GroundVertexArrayID;
 	
-	shared_ptr<Texture> tex_ground, tex_sky, tex_bark, tex_leaf, tex_rock, white_tile, road;
+	shared_ptr<Texture> tex_ground, tex_bark, tex_leaf, tex_rock, white_tile, road;
 	shared_ptr<Texture> u1, u2, u3, u4, u5, u6, u7, u8, h1, h2, h3, h4;
+	shared_ptr<Texture> fog_tex, cloud_tex, day_tex, eve_tex;
 	
 	vec3 lightDirection = vec3(-0.2f, -1.0f, 0.8f);
 
@@ -65,7 +69,7 @@ public:
 	bool grounded = true;
 	
 	// camera vars
-	float cam_speed_factor = 100.0f;//50.0f; //25.0f;
+	float cam_speed_factor = 50.0f;
 	float cam_sens = 0.1f;
 
 	// cursor 
@@ -84,6 +88,9 @@ public:
 	int biome_increment = 10;
 	
 	Mover mover;	// block/chunk manager
+	int curr_sky = 0;
+	
+	bool first = true;
 	
 	void keyCallback(GLFWwindow *window, int key, int scancode, int action, int mods)
 	{
@@ -113,7 +120,11 @@ public:
 		}
 		if (key == GLFW_KEY_R && action == GLFW_PRESS) {
 			grounded = !grounded;
-			cout << "Flight toggled"<< !grounded << endl;
+			cout << "Flight toggled: "<< !grounded << endl;
+		}
+		if (key == GLFW_KEY_P && action == GLFW_PRESS) {
+			cam_speed_factor = (cam_speed_factor > 80) ? 25.0f : cam_speed_factor + 25.0f;
+			cout << "Change camera speed: " << cam_speed_factor << endl;
 		}
 		if(grounded){
 			eye[1] = 0.0f; // keep on y-axis
@@ -121,7 +132,9 @@ public:
 		if((key == GLFW_KEY_A || key == GLFW_KEY_W || key == GLFW_KEY_D || key == GLFW_KEY_S) && action == GLFW_PRESS){
 			cout << "Eye position: " << eye.x << " " << eye.y << " "  << eye.z << " " << endl;
 		}
-		checkPosition();
+		if(action == GLFW_PRESS){
+			checkPosition();
+		}
 	}
 
 	void mouseCallback(GLFWwindow *window, int button, int action, int mods)
@@ -213,11 +226,11 @@ public:
   		tex_ground->setUnit(0);
   		tex_ground->setWrapModes(GL_MIRRORED_REPEAT, GL_MIRRORED_REPEAT);
 		
-		tex_sky = make_shared<Texture>();
-  		tex_sky->setFilename(resourceDirectory + "/textures/fog.jpg");
-  		tex_sky->init();
-  		tex_sky->setUnit(1);
-  		tex_sky->setWrapModes(GL_CLAMP_TO_EDGE, GL_CLAMP_TO_EDGE);
+		fog_tex = make_shared<Texture>();
+  		fog_tex->setFilename(resourceDirectory + "/textures/fog.jpg");
+  		fog_tex->init();
+  		fog_tex->setUnit(1);
+  		fog_tex->setWrapModes(GL_CLAMP_TO_EDGE, GL_CLAMP_TO_EDGE);
 		
 		tex_bark = make_shared<Texture>();
 		tex_bark->setFilename(resourceDirectory + "/textures/bark.jpg");
@@ -321,6 +334,24 @@ public:
   		h4->setUnit(18);
   		h4->setWrapModes(GL_REPEAT, GL_REPEAT);
 		
+		cloud_tex = make_shared<Texture>();
+  		cloud_tex->setFilename(resourceDirectory + "/textures/cloud.jpg");
+  		cloud_tex->init();
+  		cloud_tex->setUnit(19);
+  		cloud_tex->setWrapModes(GL_CLAMP_TO_EDGE, GL_CLAMP_TO_EDGE);
+		
+		eve_tex = make_shared<Texture>();
+  		eve_tex->setFilename(resourceDirectory + "/textures/evening.jpg");
+  		eve_tex->init();
+  		eve_tex->setUnit(20);
+  		eve_tex->setWrapModes(GL_CLAMP_TO_EDGE, GL_CLAMP_TO_EDGE);
+		
+		day_tex = make_shared<Texture>();
+  		day_tex->setFilename(resourceDirectory + "/textures/day.jpg");
+  		day_tex->init();
+  		day_tex->setUnit(21);
+  		day_tex->setWrapModes(GL_CLAMP_TO_EDGE, GL_CLAMP_TO_EDGE);
+		
 		textures.push_back(tex_bark); 	// 0
 		textures.push_back(tex_leaf); 	// 1
 		textures.push_back(tex_rock); 	// 2
@@ -343,6 +374,11 @@ public:
 		textures.push_back(h2);
 		textures.push_back(h3);
 		textures.push_back(h4);			// 16
+		
+		sky_tex.push_back(fog_tex);
+		sky_tex.push_back(cloud_tex);
+		sky_tex.push_back(day_tex);
+		sky_tex.push_back(eve_tex);
 	}
 
 	void initGeom(const std::string& resourceDirectory)
@@ -353,12 +389,16 @@ public:
 		tree_leaf.load(resourceDirectory, "/maple_leaves.obj");
 		rock.load(resourceDirectory, "/rock.obj");
 		turbine.load(resourceDirectory, "/turbine.obj");
+		sun_stem.load(resourceDirectory, "/sun_stem.obj");
+		sun_petal.load(resourceDirectory, "/sun_petal.obj");
 		
 		meshes.push_back(cube); 		// 0
 		meshes.push_back(tree_trunk); 	// 1 
 		meshes.push_back(tree_leaf); 	// 2
 		meshes.push_back(rock);		 	// 3
 		meshes.push_back(turbine);		// 4
+		meshes.push_back(sun_stem);		// 5
+		meshes.push_back(sun_petal);
 		
 		initGround();
 	}
@@ -368,7 +408,6 @@ public:
 		mover.meshes = meshes;
 		mover.textures = textures;
 		mover.initField();
-		//mover.fieldInfo();
 	}
 	
 	vec3 calc_cam_direction(float pitch, float yaw)
@@ -433,7 +472,7 @@ public:
       	glGenBuffers(1, &GIndxBuffObj);
      	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, GIndxBuffObj);
       	glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(idx), idx, GL_STATIC_DRAW);
-      }
+    }
 
 	//code to draw the ground plane
     void drawGround(shared_ptr<Program> curS)
@@ -463,9 +502,8 @@ public:
   		glDisableVertexAttribArray(1);
   		glDisableVertexAttribArray(2);
   		curS->unbind();
-     }
+    }
 
-	/* helper function to set model trasnforms */
   	void SetModel(vec3 trans, float rotY, float rotX, float sc, shared_ptr<Program> curS) {
   		mat4 Trans = glm::translate( glm::mat4(1.0f), trans);
   		mat4 RotX = glm::rotate( glm::mat4(1.0f), rotX, vec3(1, 0, 0));
@@ -490,7 +528,7 @@ public:
 	void setLightDir(shared_ptr<Program> shader){
 		glUniform3f(shader->getUniform("lightDir"), -0.8f, -1.0f, -0.5f);
 	}
-		
+	
 	void checkPosition(){
 		if(eye.z <= -BLOCKSIZE){
 			biome_coords.z -= biome_increment;
@@ -521,12 +559,26 @@ public:
 			mover.move('x', 1);
 			eye.x = 0.0f;
 		}
+		checkCollisions();
 	}
 	
 	void updateBiome(){
+		// distance from center (origin)
 		biome = (float)sqrt((biome_coords.x * biome_coords.x) + (biome_coords.z * biome_coords.z));
 	}
 	
+	void checkCollisions(){
+		for(int i = 0; i < mover.collisions.size(); i++){
+			if(
+			(abs(eye.x - mover.collisions[i].x) < 1.5f) &&
+			(abs(eye.y - mover.collisions[i].y) < 5.0f) &&
+			(abs(eye.z - mover.collisions[i].z) < 1.5f)){
+				printf("COLLISION W/ (%f, %f, %f)\n", mover.collisions[i].x, mover.collisions[i].y, mover.collisions[i].z);
+				curr_sky = (curr_sky == 3) ? 0 : curr_sky + 1;
+			}
+		}
+	}
+
 	void render() {
 		// Get current frame buffer size.
 		int width, height;
@@ -544,7 +596,8 @@ public:
 		Projection->perspective(45.0f, aspect, 0.01f, 100.0f);
 		
 		// ground
-		if(biome > THRESHOLD - 30){
+		//if(biome > THRESHOLD - 30){
+	    if(true){
 			texProg->bind();
 			glUniformMatrix4fv(texProg->getUniform("P"), 1, GL_FALSE, value_ptr(Projection->topMatrix()));
 			setView(texProg, false);
@@ -579,7 +632,7 @@ public:
 		glUniform3f(texProg->getUniform("lightDir"), -0.2f, -1.0f, -0.8f);
 		glUniform1i(texProg->getUniform("flip"), 1);
 		glUniform1i(texProg->getUniform("bp"), 0);
-		tex_sky->bind(texProg->getUniform("Texture0"));
+		sky_tex[curr_sky]->bind(texProg->getUniform("Texture0"));
 		Model->pushMatrix();	 // skybox sphere
 		Model->scale(vec3(80.0));
 		setModel(texProg, Model);
@@ -595,7 +648,6 @@ public:
 		float current = glfwGetTime();
 		time_delta = current - time_last;
 		time_last = current;
-
 	}
 };
 

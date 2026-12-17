@@ -55,7 +55,7 @@ void Mover::move(char axis, int dir){
 	}else{
 		std::cout << "Invalid direction axis for Mover" << std::endl;
 	}
-	//fieldInfo();
+	collflag = true;
 }
 
 void Mover::shift(int loc, int now){
@@ -73,6 +73,10 @@ void Mover::draw(
 	for(int i = 0; i < 16; i++){
 		field[i].draw(Model, prog, time, biome);
 	}
+	if(collflag){
+		updateColls();
+		collflag = false;
+	}
 }
 
 void Mover::initField(void){
@@ -89,9 +93,20 @@ void Mover::initField(void){
 	}
 }
 
-void Mover::fieldInfo(void){
-	for(int i = 0; i < 16; i++){
-		//printf("i: %d // pos: (%f, %f) // seed: %d\n", i, (field[i].getPos()).x, (field[i].getPos()).z, field[i].getSeed());
-		printf("i: %d // seed: %d\n", i, field[i].getSeed());
+void Mover::updateColls(void){
+	collisions.clear();
+	getColls(5);
+	getColls(6);
+	getColls(9);
+	getColls(10);
+}
+
+void Mover::getColls(int block){
+	//printf("Updating points with block %d\n", block);
+	for (int i = 0; i < (field[block].coll).size(); i++){
+		glm::vec3 point = field[block].coll[i];
+		glm::vec3 world_point = glm::vec3((point.x + field[block].getPos().x), 1.0f, (point.z + field[block].getPos().z));
+		collisions.push_back(world_point);
+		//printf("Coll point: (%f, %f, %f) -> (%f, %f, %f)\n", point.x, point.y, point.z, world_point.x, world_point.y, world_point.z);
 	}
-}	
+}
