@@ -51,7 +51,7 @@ public:
 	GLuint GroundVertexArrayID;
 	
 	shared_ptr<Texture> tex_ground, tex_sky, tex_bark, tex_leaf, tex_rock, white_tile, road;
-	shared_ptr<Texture> u1, u2, u3, u4, u5, u6, u7, u8;
+	shared_ptr<Texture> u1, u2, u3, u4, u5, u6, u7, u8, h1, h2, h3, h4;
 	
 	vec3 lightDirection = vec3(-0.2f, -1.0f, 0.8f);
 
@@ -65,7 +65,7 @@ public:
 	bool grounded = true;
 	
 	// camera vars
-	float cam_speed_factor = 50.0f; //25.0f;
+	float cam_speed_factor = 100.0f;//50.0f; //25.0f;
 	float cam_sens = 0.1f;
 
 	// cursor 
@@ -297,10 +297,36 @@ public:
   		road->setUnit(14);
   		road->setWrapModes(GL_REPEAT, GL_REPEAT);
 		
+		h1 = make_shared<Texture>();
+  		h1->setFilename(resourceDirectory + "/textures/brick.jpg");
+  		h1->init();
+  		h1->setUnit(15);
+  		h1->setWrapModes(GL_REPEAT, GL_REPEAT);
+		
+		h2 = make_shared<Texture>();
+  		h2->setFilename(resourceDirectory + "/textures/yellow.jpg");
+  		h2->init();
+  		h2->setUnit(16);
+  		h2->setWrapModes(GL_REPEAT, GL_REPEAT);
+		
+		h3 = make_shared<Texture>();
+  		h3->setFilename(resourceDirectory + "/textures/grey.jpg");
+  		h3->init();
+  		h3->setUnit(17);
+  		h3->setWrapModes(GL_REPEAT, GL_REPEAT);
+		
+		h4 = make_shared<Texture>();
+  		h4->setFilename(resourceDirectory + "/textures/beige.jpg");
+  		h4->init();
+  		h4->setUnit(18);
+  		h4->setWrapModes(GL_REPEAT, GL_REPEAT);
+		
 		textures.push_back(tex_bark); 	// 0
 		textures.push_back(tex_leaf); 	// 1
 		textures.push_back(tex_rock); 	// 2
 		textures.push_back(white_tile);	// 3
+		
+		// highrise textures
 		textures.push_back(u1);			// 4
 		textures.push_back(u2);
 		textures.push_back(u3);
@@ -309,7 +335,14 @@ public:
 		textures.push_back(u6);
 		textures.push_back(u7);
 		textures.push_back(u8);			// 11
-		textures.push_back(road);
+		
+		textures.push_back(road);		// 12
+		
+		// residential
+		textures.push_back(h1);			// 13
+		textures.push_back(h2);
+		textures.push_back(h3);
+		textures.push_back(h4);			// 16
 	}
 
 	void initGeom(const std::string& resourceDirectory)
@@ -511,7 +544,7 @@ public:
 		Projection->perspective(45.0f, aspect, 0.01f, 100.0f);
 		
 		// ground
-		if(biome >= THRESHOLD){
+		if(biome > THRESHOLD - 30){
 			texProg->bind();
 			glUniformMatrix4fv(texProg->getUniform("P"), 1, GL_FALSE, value_ptr(Projection->topMatrix()));
 			setView(texProg, false);

@@ -24,30 +24,35 @@ void Block::drawTex(
 	float time
 ){
 	if(biome < THRESHOLD){
+	
 		textures[ROAD_TEX]->bind(prog->getUniform("Texture0"));
-		drawCube(Model, prog, meshes[0], pos, glm::vec3(1.0f * BLOCKSIZE, 0.5f, 1.0f * BLOCKSIZE), ROAD_TEX);
-		int road_rad = 3; //+ (biome / 10);
-		int numPoints = 200 - biome;
-		initPoisson(numPoints, -1.0f);
+		drawCube(Model, prog, meshes[0], pos, glm::vec3(1.0f * BLOCKSIZE, 0.5f, 1.0f * BLOCKSIZE), 5);
+	
+		float road_rad = 5.0f;
+		int numPoints = 500;
+		float dist = 5.0f + (biome / 25);
+		initPoisson(numPoints, dist);
+		
 		for(int i = 0; i < poisson.size(); i++){
 			if((poisson[i].x > road_rad || poisson[i].x <= -road_rad) && (poisson[i].y > road_rad || poisson[i].y <= -road_rad)){
 				
-				float reach = (100-biome - 10) / 10;
-				int height = randInt(reach, reach + 10);
-				glm::vec3 scale = glm::vec3(randInt(1, 3), height, randInt(1, 3));
-				
-				int type = randInt(CITYTEX, LASTCITYTEX);
+				float reach = (90 - biome) / 10;
+				int height = randInt(reach, reach + 5);
+				int scale = (height <= HEIGHT_THRESHOLD) ? randInt(4,6) : randInt(4,7);
+				int type = (height <= HEIGHT_THRESHOLD) ? randInt(HOUSETEX, LASTHOUSETEX) : randInt(CITYTEX, LASTCITYTEX);
 				textures[type]->bind(prog->getUniform("Texture0"));
-				SetMaterial(prog, 8);
+				int mat = (height <= HEIGHT_THRESHOLD) ? BRICK_BP : PEARL_BP;
 				
 				glm::vec3 curr_pos = glm::vec3(pos.x + poisson[i].x, pos.y + height/2, pos.z + poisson[i].y);
-				drawCube(Model, prog, meshes[CUBE_MESH], curr_pos, scale, 1);
+				for(int h = 0; h < height; h++){
+					drawCube(Model, prog, meshes[CUBE_MESH], glm::vec3(curr_pos.x, h * scale, curr_pos.z), glm::vec3(scale), mat);
+				}
 			}
 		}
 	}
 	else{
 
-		int density = biome / 5; // (biome - THRESHOLD) / 5;
+		int density = (biome - THRESHOLD) / 5;
 		
 		bool turbines = (randInt() <= 5) && (density <= 40);
 		int count = 0;
@@ -83,22 +88,13 @@ void Block::drawTex(
 
 void Block::initPoisson(int numPoints, float minDist){
 	if(!setPoisson){
-		PoissonGenerator::DefaultPRNG PRNG;
-		const auto poisson_gen = PoissonGenerator::generatePoissonPoints( numPoints, PRNG, false, 30, minDist );
-		// float min_x = 0;
-		// float max_x = 0;
-		// float min_y = 0;
-		// float max_y = 0;
+		float dist = (minDist > 0) ? (minDist / (float)BLOCKSIZE) : -1.0f;
+		PoissonGenerator::DefaultPRNG PRNG(seed);
+		const auto poisson_gen = PoissonGenerator::generatePoissonPoints( numPoints, PRNG, false, 30, dist );
 		for(int i = 0; i < poisson_gen.size(); i++){
 			float x = 2 * poisson_gen[i].x - 1;
 			float y = 2 * poisson_gen[i].y - 1;
 			poisson.push_back(glm::vec2(x * BLOCKSIZE/2, y * BLOCKSIZE/2));
-			//poisson.push_back(glm::vec2(poisson_gen[i].x, poisson_gen[i].y));
-			//printf("%d - %d: %f %f\n", seed, i, poisson[i].x, poisson[i].y);
-			// min_x = MIN(min_x, poisson_gen[i].x);
-			// max_x = MAX(max_x, poisson_gen[i].x);
-			// min_y = MIN(min_y, poisson_gen[i].y);
-			// max_y = MAX(max_y, poisson_gen[i].y);
 		}
 		//printf("%d: %f, %f, %f, %f\n", seed, min_x, max_x, min_y, max_y);
 		setPoisson = true;
