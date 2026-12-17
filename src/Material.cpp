@@ -57,5 +57,11 @@ void SetMaterial(std::shared_ptr<Program> curS, int i) {
 			glUniform3f(curS->getUniform("MatSpec"), 0.50f, 0.50f, 0.50f);
 			glUniform1f(curS->getUniform("MatShine"), 32.0f);
 		break;
+		case 8: // pearl
+			glUniform3f(curS->getUniform("MatAmb"), 0.25f, 0.21f, 0.21f);
+			glUniform3f(curS->getUniform("MatDif"),  1.0f, 0.83f, 0.83f);
+			glUniform3f(curS->getUniform("MatSpec"), 0.29f, 0.29f, 0.29f);
+			glUniform1f(curS->getUniform("MatShine"), 11.264f);
+		break;
 	}
 }

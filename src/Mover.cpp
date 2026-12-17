@@ -68,11 +68,10 @@ void Mover::draw(
 	std::shared_ptr<MatrixStack> Model, 
 	std::shared_ptr<Program> prog,
 	float time,
-	int progflag,
 	int biome
 ){
 	for(int i = 0; i < 16; i++){
-		field[i].draw(Model, prog, time, progflag, biome);
+		field[i].draw(Model, prog, time, biome);
 	}
 }
 

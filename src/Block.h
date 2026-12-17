@@ -16,6 +16,8 @@
 #include "resource_codes.h"
 
 #define BLOCKSIZE 26
+#define THRESHOLD 100
+#define HEIGHT_THRESHOLD 4
 
 #define MIN(a, b) ((a) < (b) ? (a) : (b)) 
 #define MAX(a, b) ((a) > (b) ? (a) : (b)) 
@@ -51,7 +53,6 @@ public:
 		std::shared_ptr<MatrixStack> Model, 
 		std::shared_ptr<Program> prog,
 		float time,
-		int progflag,
 		int b
 	);
 	
@@ -76,11 +77,6 @@ private:
 	
 	bool first = true;
 	
-	void drawUnTex(
-		std::shared_ptr<MatrixStack> Model, 
-		std::shared_ptr<Program> prog
-	);
-
 	void drawTex(
 		std::shared_ptr<MatrixStack> Model, 
 		std::shared_ptr<Program> prog,

@@ -3,29 +3,19 @@
 #include "PoissonGenerator.h"
 #define POISSON_PROGRESS_INDICATOR 1
 
-#define THRESHOLD 50
-
 // Always called 
 void Block::draw(
 	std::shared_ptr<MatrixStack> Model, 
 	std::shared_ptr<Program> prog,
 	float time,
-	int progflag,
 	int b
 ){
-	//initPoisson(100, -1.0f);
 	srand(seed);
 	if(!setBiome){ // set biome indicator if not already (first draw)
 		biome = b;
 		setBiome = true;
 	}
-	if(progflag == 1){ // No texture
-		drawUnTex(Model, prog);
-	}else if(progflag == 2){ // Textured
-		drawTex(Model, prog, time);
-	}
-	
-	if(first){first = false;}
+	drawTex(Model, prog, time);
 }
 
 void Block::drawTex(
@@ -33,32 +23,36 @@ void Block::drawTex(
 	std::shared_ptr<Program> prog,
 	float time
 ){
-	textures[rand() % 5]->bind(prog->getUniform("Texture0"));
-	drawCube(Model, prog, meshes[0], pos, glm::vec3(1.0f * BLOCKSIZE, 0.5f, 1.0f * BLOCKSIZE), rand() % 5);
-	//if(biome < THRESHOLD){
-	if(false){
-		int road_rad = 3; //+ (biome / 10);
-		int numPoints = 200 - biome;
-		initPoisson(numPoints, -1.0f);
+	if(biome < THRESHOLD){
+	
+		textures[ROAD_TEX]->bind(prog->getUniform("Texture0"));
+		drawCube(Model, prog, meshes[0], pos, glm::vec3(1.0f * BLOCKSIZE, 0.5f, 1.0f * BLOCKSIZE), 5);
+	
+		float road_rad = 5.0f;
+		int numPoints = 500;
+		float dist = 5.0f + (biome / 25);
+		initPoisson(numPoints, dist);
+		
 		for(int i = 0; i < poisson.size(); i++){
 			if((poisson[i].x > road_rad || poisson[i].x <= -road_rad) && (poisson[i].y > road_rad || poisson[i].y <= -road_rad)){
 				
-				float reach = (100 - biome - 10) / 10;
-				int height = randInt(reach, reach + 10);
-				glm::vec3 scale = glm::vec3(randInt(1, 3), height, randInt(1, 3));
-				
-				int type = randInt(CITYTEX, LASTCITYTEX);
+				float reach = (90 - biome) / 10;
+				int height = randInt(reach, reach + 5);
+				int scale = (height <= HEIGHT_THRESHOLD) ? randInt(4,6) : randInt(4,7);
+				int type = (height <= HEIGHT_THRESHOLD) ? randInt(HOUSETEX, LASTHOUSETEX) : randInt(CITYTEX, LASTCITYTEX);
 				textures[type]->bind(prog->getUniform("Texture0"));
-				SetMaterial(prog, 1);
+				int mat = (height <= HEIGHT_THRESHOLD) ? BRICK_BP : PEARL_BP;
 				
 				glm::vec3 curr_pos = glm::vec3(pos.x + poisson[i].x, pos.y + height/2, pos.z + poisson[i].y);
-				drawCube(Model, prog, meshes[CUBE_MESH], curr_pos, scale, 1);
+				for(int h = 0; h < height; h++){
+					drawCube(Model, prog, meshes[CUBE_MESH], glm::vec3(curr_pos.x, h * scale, curr_pos.z), glm::vec3(scale), mat);
+				}
 			}
 		}
 	}
 	else{
 
-		int density = biome / 5; // (biome - THRESHOLD) / 5;
+		int density = (biome - THRESHOLD) / 5;
 		
 		bool turbines = (randInt() <= 5) && (density <= 40);
 		int count = 0;
@@ -102,17 +96,12 @@ void Block::drawTex(
 	}
 }
 
-void Block::drawUnTex(
-	std::shared_ptr<MatrixStack> Model, 
-	std::shared_ptr<Program> prog
-){
-	//drawCube(Model, prog, meshes[0], pos, glm::vec3(1.0f * BLOCKSIZE, 0.5f, 1.0f * BLOCKSIZE), temp);
-}
-
 void Block::initPoisson(int numPoints, float minDist){
 	if(!setPoisson){
-		PoissonGenerator::DefaultPRNG PRNG;
-		const auto poisson_gen = PoissonGenerator::generatePoissonPoints( numPoints, PRNG, false, 30, minDist );
+		float dist = (minDist > 0) ? (minDist / (float)BLOCKSIZE) : -1.0f;
+		PoissonGenerator::DefaultPRNG PRNG(seed);
+		const auto poisson_gen = PoissonGenerator::generatePoissonPoints( numPoints, PRNG, false, 30, dist );
+
 		for(int i = 0; i < poisson_gen.size(); i++){
 			float x = 2 * poisson_gen[i].x - 1;
 			float y = 2 * poisson_gen[i].y - 1;

@@ -11,5 +11,14 @@
 #define ROCK_TEX 2
 #define TURBINE_TEX 3
 
+#define ROAD_TEX 12
+
 #define CITYTEX 4
-#define LASTCITYTEX 6
+#define LASTCITYTEX 11
+
+#define HOUSETEX 13
+#define LASTHOUSETEX 16
+
+#define BRICK_BP 5
+#define PEARL_BP 8
+#define PLASTIC_BP 7
