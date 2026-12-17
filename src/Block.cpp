@@ -81,7 +81,7 @@ void Block::drawTex(
 						count++;
 					}
 					else if(randInt(0, 400) == 0){
-						drawSunflower(Model, prog, tree_pos, meshes[SUNF_MESH], meshes[SUNF_MESH +1], textures[ROCK_TEX], textures[TURBINE_TEX]);
+						drawSunflower(Model, prog, tree_pos, meshes[SUNF_MESH], meshes[SUNF_MESH +1], textures[SUNL_TEX], textures[SUNP_TEX]);
 						if(first){
 							coll.push_back(local_pos);
 							//printf("block add: %f, %f\n", local_pos.x, local_pos.z);

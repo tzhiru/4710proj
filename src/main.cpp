@@ -53,7 +53,7 @@ public:
 	int g_GiboLen;
 	GLuint GroundVertexArrayID;
 	
-	shared_ptr<Texture> tex_ground, tex_bark, tex_leaf, tex_rock, white_tile, road;
+	shared_ptr<Texture> tex_ground, tex_bark, tex_leaf, tex_rock, white_tile, road, sun_p, sun_l;
 	shared_ptr<Texture> u1, u2, u3, u4, u5, u6, u7, u8, h1, h2, h3, h4;
 	shared_ptr<Texture> fog_tex, cloud_tex, day_tex, eve_tex;
 	
@@ -352,6 +352,18 @@ public:
   		day_tex->setUnit(21);
   		day_tex->setWrapModes(GL_CLAMP_TO_EDGE, GL_CLAMP_TO_EDGE);
 		
+		sun_p = make_shared<Texture>();
+  		sun_p->setFilename(resourceDirectory + "/textures/sun_p.png");
+  		sun_p->init();
+  		sun_p->setUnit(22);
+  		sun_p->setWrapModes(GL_REPEAT, GL_REPEAT);
+		
+		sun_l = make_shared<Texture>();
+  		sun_l->setFilename(resourceDirectory + "/textures/sun_l.jpg");
+  		sun_l->init();
+  		sun_l->setUnit(23);
+  		sun_l->setWrapModes(GL_REPEAT, GL_REPEAT);
+		
 		textures.push_back(tex_bark); 	// 0
 		textures.push_back(tex_leaf); 	// 1
 		textures.push_back(tex_rock); 	// 2
@@ -379,6 +391,9 @@ public:
 		sky_tex.push_back(cloud_tex);
 		sky_tex.push_back(day_tex);
 		sky_tex.push_back(eve_tex);
+		
+		textures.push_back(sun_p);		// 17
+		textures.push_back(sun_l);
 	}
 
 	void initGeom(const std::string& resourceDirectory)

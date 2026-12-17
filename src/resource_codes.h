@@ -20,6 +20,9 @@
 #define HOUSETEX 13
 #define LASTHOUSETEX 16
 
+#define SUNP_TEX 17
+#define SUNL_TEX 18
+
 #define BRICK_BP 5
 #define PEARL_BP 8
 #define PLASTIC_BP 7
