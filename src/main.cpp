@@ -87,8 +87,6 @@ public:
 	
 	Mover mover;	// block/chunk manager
 	
-	vector<vec3> collisions;
-	
 	bool first = true;
 	
 	void keyCallback(GLFWwindow *window, int key, int scancode, int action, int mods)
@@ -129,15 +127,6 @@ public:
 		}
 		if(action == GLFW_PRESS){
 			checkPosition();
-		}
-		if (key == GLFW_KEY_L && action == GLFW_PRESS) {
-			printf("Check coll\n");
-			for(int i = 0; i < collisions.size(); i++){
-				printf("Check coll: (%f, %f, %f)\n", collisions[i].x, collisions[i].y, collisions[i].z);
-			}
-			for(int i = 0; i < mover.field[10].coll.size(); i++){
-				printf("Check 10 coll: (%f, %f, %f)\n", mover.field[10].coll[i].x, mover.field[10].coll[i].y, mover.field[10].coll[i].z);
-			}
 		}
 	}
 
@@ -385,7 +374,6 @@ public:
 		mover.meshes = meshes;
 		mover.textures = textures;
 		mover.initField();
-		//mover.fieldInfo();
 	}
 	
 	vec3 calc_cam_direction(float pitch, float yaw)
@@ -515,7 +503,6 @@ public:
 			printf("Blocking towards -Z. Biome: (%f, %f) %f\n", biome_coords.x, biome_coords.z, biome);
 			mover.move('z', 0);
 			eye.z = 0.0f;
-			c();
 		}
 		else if (eye.z >= BLOCKSIZE){
 			biome_coords.z += biome_increment;
@@ -523,7 +510,6 @@ public:
 			printf("Blocking towards +Z. Biome: (%f, %f) %f\n", biome_coords.x, biome_coords.z, biome);
 			mover.move('z', 1);
 			eye.z = 0.0f;
-			c();
 		}
 		
 		if(eye.x <= -BLOCKSIZE){
@@ -532,7 +518,6 @@ public:
 			printf("Blocking towards -X. Biome: (%f, %f) %f\n", biome_coords.x, biome_coords.z, biome);
 			mover.move('x', 0);
 			eye.x = 0.0f;
-			c();
 		}
 		else if (eye.x >= BLOCKSIZE){
 			biome_coords.x += biome_increment;
@@ -540,7 +525,6 @@ public:
 			printf("Blocking towards +X. Biome: (%f, %f) %f\n", biome_coords.x, biome_coords.z, biome);
 			mover.move('x', 1);
 			eye.x = 0.0f;
-			c();
 		}
 		checkCollisions();
 	}
@@ -551,64 +535,16 @@ public:
 	}
 	
 	void checkCollisions(){
-		// if(eye.x >= 0 && eye.z >= 0){ 		// pos pos ... 10
-			// collisions = updateCollisions(10, vec3(1, 1, 1));
-		// }
-		// else if(eye.x < 0 && eye.z >= 0){	// negative pos ... 9
-			// collisions = updateCollisions(9, vec3(-1, 1, 1));
-		// }
-		// else if (eye.x < 0 && eye.z < 0){	// negative negative ... 5
-			// collisions = updateCollisions(5, vec3(-1, 1, -1));
-		// }
-		// else if (eye.x >= 0 && eye.z < 0){	// pos negative ... 6
-			// collisions = updateCollisions(6, vec3(1, 1, -1));
-		// }
-
-		for(int i = 0; i < collisions.size(); i++){
+		for(int i = 0; i < mover.collisions.size(); i++){
 			if(
-			(abs(eye.x - collisions[i].x) < 1.0f) &&
-			(abs(eye.y - collisions[i].y) < 2.0f) &&
-			(abs(eye.z - collisions[i].z) < 1.0f)){
-				printf("COLLISION W/ (%f, %f, %f)\n", collisions[i].x, collisions[i].y, collisions[i].z);
+			(abs(eye.x - mover.collisions[i].x) < 1.5f) &&
+			(abs(eye.y - mover.collisions[i].y) < 5.0f) &&
+			(abs(eye.z - mover.collisions[i].z) < 1.5f)){
+				printf("COLLISION W/ (%f, %f, %f)\n", mover.collisions[i].x, mover.collisions[i].y, mover.collisions[i].z);
 			}
 		}
 	}
-	
-	void c(void){
-		collisions.clear();
-		updateCollisions(10, vec3(1, 1, 1));
-		updateCollisions(9, vec3(-1, 1, 1));
-		updateCollisions(5, vec3(-1, 1, -1));
-		updateCollisions(6, vec3(1, 1, -1));
-	}
-	
-	void updateCollisions(int block, vec3 pos){
-		printf("Updating points with block %d\n", block);
-		for (int i = 0; i < (mover.field[block].coll).size(); i++){
-			vec3 point = mover.field[block].coll[i];
-			//vec3 world_point = vec3((point.x + pos.x), (point.y + pos.y), (point.z + pos.z));
-			//vec3 world_point = vec3((point.x + mover.field[block].getPos().x), 1.0f, (point.z + mover.field[block].getPos().z));
-			vec3 world_point = vec3((point.x * pos.x), 1.0f, (point.z * pos.z));
-			collisions.push_back(world_point);
-			printf("Coll point: (%f, %f, %f) -> (%f, %f, %f)\n", point.x, point.y, point.z, world_point.x, world_point.y, world_point.z);
-		}
-	}
-	
-	/*
-	vector<vec3> updateCollisions(int block, vec3 pos){
-		vector<vec3> points;
-		printf("Updating points with block %d\n", block);
-		for (int i = 0; i < (mover.field[block].coll).size(); i++){
-			vec3 point = mover.field[block].coll[i];
-			//vec3 world_point = vec3((point.x + pos.x), (point.y + pos.y), (point.z + pos.z));
-			//vec3 world_point = vec3((point.x + mover.field[block].getPos().x), 1.0f, (point.z + mover.field[block].getPos().z));
-			vec3 world_point = vec3((point.x * pos.x), 1.0f, (point.z * pos.z));
-			points.push_back(world_point);
-			//printf("Coll point: (%f, %f, %f) -> (%f, %f, %f)\n", point.x, point.y, point.z, world_point.x, world_point.y, world_point.z);
-		}
-		return points;
-	}
-	*/
+
 	void render() {
 		// Get current frame buffer size.
 		int width, height;
@@ -626,7 +562,8 @@ public:
 		Projection->perspective(45.0f, aspect, 0.01f, 100.0f);
 		
 		// ground
-		if(biome > THRESHOLD - 30){
+		//if(biome > THRESHOLD - 30){
+	    if(true){
 			texProg->bind();
 			glUniformMatrix4fv(texProg->getUniform("P"), 1, GL_FALSE, value_ptr(Projection->topMatrix()));
 			setView(texProg, false);

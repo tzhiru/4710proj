@@ -37,7 +37,6 @@ public:
 	};
 	
 	void setPos(glm::vec3 newPos){
-		coll.clear();
 		pos = newPos;
 	}
 		

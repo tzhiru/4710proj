@@ -16,6 +16,7 @@ void Block::draw(
 		setBiome = true;
 	}
 	drawTex(Model, prog, time);
+	first = false;
 }
 
 void Block::drawTex(
@@ -23,8 +24,8 @@ void Block::drawTex(
 	std::shared_ptr<Program> prog,
 	float time
 ){
-	if(biome < THRESHOLD){
-	
+	//if(biome < THRESHOLD){
+	if(false){
 		textures[ROAD_TEX]->bind(prog->getUniform("Texture0"));
 		drawCube(Model, prog, meshes[0], pos, glm::vec3(1.0f * BLOCKSIZE, 0.5f, 1.0f * BLOCKSIZE), 5);
 	
@@ -52,7 +53,7 @@ void Block::drawTex(
 	}
 	else{
 
-		int density = (biome - THRESHOLD) / 5;
+		int density = biome; //(biome - THRESHOLD) / 5;
 		
 		bool turbines = (randInt() <= 5) && (density <= 40);
 		int count = 0;
@@ -65,8 +66,12 @@ void Block::drawTex(
 				
 				if(randInt() <= density){		// should we draw something here ?
 					
-					glm::vec3 local_pos = glm::vec3(x + randFloat(2), 0.1f, z + randFloat(2));
-					glm::vec3 tree_pos = glm::vec3(x + (pos.x - BLOCKSIZE/2) + randFloat(2), 0.1f, z + (pos.z - BLOCKSIZE/2) + randFloat(2));
+					float off1 = randFloat(2);
+					float off2 = randFloat(2);
+					
+					glm::vec3 local_pos = glm::vec3(x - BLOCKSIZE / 2.0f + off1, 1.5f, z - BLOCKSIZE / 2.0f + off2);
+					glm::vec3 tree_pos = pos + local_pos;
+					
 					int rand = randInt();
 					
 					if(turbines && rand >= 90 && count <= 8 && (glm::distance(last_turbine, tree_pos) > 5.0f)){
@@ -79,7 +84,7 @@ void Block::drawTex(
 						drawTree(Model, prog, tree_pos, meshes[TRUNK_MESH], meshes[LEAF_MESH], textures[TRUNK_TEX], textures[TURBINE_TEX], false);
 						if(first){
 							coll.push_back(local_pos);
-							printf("block add: %f, %f\n", local_pos.x, local_pos.z);
+							//printf("block add: %f, %f\n", local_pos.x, local_pos.z);
 						}
 					}
 					else if(rand >= 20){	
