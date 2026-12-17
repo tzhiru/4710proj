@@ -1,13 +1,17 @@
-CSC 4710 Program 4
+CSC 4710 Final Project Fall '26
 Anthony Tung-Nachtrab
 
-The camera moves with WASD. Pitch and yaw supported via cursor movement.
-Spline tour is triggered by the G key (currently only works once). The camera is fixed to look at the comm tower during the tour.
-The R key toggles whether the camera is grounded (to y = 0) or able to fly around in the air. The program starts with the camera grounded.
+To compile and run:
+  mkdir build
+  cd build
+  cmake ..
+  cmake --build .
+  ./debug/P3Base.exe
 
-Since the scene is outside, I used a directional light as if it were the sun.
+WASD: Camera movement
+R: Toggle flight (whether camera is grounded)
+P: Increase camera movement speed
 
-The trees have two textures, one for the trunk and one for the leaves.
-Skybox is implemented using a textured sphere, and it follows the camera's position. (Currently, the objects in the scene can move through the skybox and get covered up if you move far enough away. I plan to fix this with depth testing later.)
-
-While I haven't started on the main parts of my final project, I used this assignment to get most of the preliminary preparing out of the way. I decluttered main.cpp and reorganized a lot of functions into other files, so the main file is easier to work in. I also made a class for loaded meshes that includes the loader function, the mesh's max and min extents, and other variables and updated all my code to use the classes in order to get rid of the large amount of miscellaneous variables that would be used otherwise. 
+Program first spawns in an urban area. Buildings get less tall and dense as you move away from the spawn point, eventually leading to a forested area. The forest gets more dense the further away from the spawn point you travel.
+Groups of wind turbines spawn uncommonly in less densely filled forested blocks. 
+There is also a somewhat uncommon chance for a sunflower to spawn in forested areas. Colliding with a sunflower causes the skybox to cycle through various types of weather. (If the camera movement speed is too high, the camera may jump past the object without actually colliding, and so this should be done on a lower camera movement speed.)
