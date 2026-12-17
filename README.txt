@@ -11,6 +11,8 @@ To compile and run:
 WASD: Camera movement
 R: Toggle flight (whether camera is grounded)
 P: Increase camera movement speed
+Hold Z: Show wireframes
+ESC: Close program
 
 Program first spawns in an urban area. Buildings get less tall and dense as you move away from the spawn point, eventually leading to a forested area. The forest gets more dense the further away from the spawn point you travel.
 Groups of wind turbines spawn uncommonly in less densely filled forested blocks. 
