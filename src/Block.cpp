@@ -24,22 +24,26 @@ void Block::drawTex(
 	std::shared_ptr<Program> prog,
 	float time
 ){
-	//if(biome < THRESHOLD){
-	if(false){
+	if(biome < THRESHOLD){
+		
 		textures[ROAD_TEX]->bind(prog->getUniform("Texture0"));
-		drawCube(Model, prog, meshes[0], pos, glm::vec3(1.0f * BLOCKSIZE, 0.5f, 1.0f * BLOCKSIZE), 5);
+		drawCube(Model, prog, meshes[0], pos, glm::vec3(BLOCKSIZE, 0.5f, BLOCKSIZE), 5);
 	
 		float road_rad = 5.0f;
 		int numPoints = 500;
 		float dist = 5.0f + (biome / 25);
 		initPoisson(numPoints, dist);
 		
+		textures[TURBINE_TEX]->bind(prog->getUniform("Texture0"));
+		drawCube(Model, prog, meshes[0], pos, glm::vec3((road_rad-3)*2, 0.6f, BLOCKSIZE), 5);
+		drawCube(Model, prog, meshes[0], pos, glm::vec3(BLOCKSIZE, 0.6f, (road_rad-3)*2), 5);
+		
 		for(int i = 0; i < poisson.size(); i++){
 			if((poisson[i].x > road_rad || poisson[i].x <= -road_rad) && (poisson[i].y > road_rad || poisson[i].y <= -road_rad)){
 				
-				float reach = (90 - biome) / 10;
+				float reach = (70 - biome) / 10;
 				int height = randInt(reach, reach + 5);
-				int scale = (height <= HEIGHT_THRESHOLD) ? randInt(4,6) : randInt(4,7);
+				int scale = randInt(4,6);
 				int type = (height <= HEIGHT_THRESHOLD) ? randInt(HOUSETEX, LASTHOUSETEX) : randInt(CITYTEX, LASTCITYTEX);
 				textures[type]->bind(prog->getUniform("Texture0"));
 				int mat = (height <= HEIGHT_THRESHOLD) ? BRICK_BP : PEARL_BP;
@@ -50,21 +54,31 @@ void Block::drawTex(
 				}
 			}
 		}
+		if(biome > 70){
+			float loc = road_rad - 2.0f;
+			for(int i = -BLOCKSIZE/2 + BLOCKSIZE/5; i < BLOCKSIZE/2; i += BLOCKSIZE/5){
+				if(i < -loc || i > loc){
+					drawTree(Model, prog, glm::vec3(i, 1.5f, loc-1) + pos, meshes[TRUNK_MESH], meshes[LEAF_MESH], textures[TRUNK_TEX], textures[LEAF_TEX], false);
+					drawTree(Model, prog, glm::vec3(i, 1.5f, -loc-1) + pos, meshes[TRUNK_MESH], meshes[LEAF_MESH], textures[TRUNK_TEX], textures[LEAF_TEX], false);
+					drawTree(Model, prog, glm::vec3(loc-1, 1.5f, i) + pos, meshes[TRUNK_MESH], meshes[LEAF_MESH], textures[TRUNK_TEX], textures[LEAF_TEX], false);
+					drawTree(Model, prog, glm::vec3(-loc-1, 1.5f, i) + pos, meshes[TRUNK_MESH], meshes[LEAF_MESH], textures[TRUNK_TEX], textures[LEAF_TEX], false);
+
+				}	
+			}
+		}
 	}
 	else{
 
-		int density = biome; //(biome - THRESHOLD) / 5;
+		int density = (biome - THRESHOLD) / 5;
 		
 		bool turbines = (randInt() <= 5) && (density <= 40);
 		int count = 0;
 		glm::vec3 last_turbine = glm::vec3(0, -100, 0);
-		
-		// for(int x = (pos.x - BLOCKSIZE/2); x < (pos.x + BLOCKSIZE/2); x++){
-			// for(int z = (pos.z - BLOCKSIZE/2); z < (pos.z + BLOCKSIZE/2); z++){
+
 		for(int x = 0; x < BLOCKSIZE; x++){
 			for(int z = 0; z < BLOCKSIZE; z++){
 				
-				if(randInt() <= density){		// should we draw something here ?
+				if(randInt() <= density){
 					
 					float off1 = randFloat(2);
 					float off2 = randFloat(2);
@@ -84,7 +98,6 @@ void Block::drawTex(
 						drawSunflower(Model, prog, tree_pos, meshes[SUNF_MESH], meshes[SUNF_MESH +1], textures[SUNL_TEX], textures[SUNP_TEX]);
 						if(first){
 							coll.push_back(local_pos);
-							//printf("block add: %f, %f\n", local_pos.x, local_pos.z);
 						}
 					}
 					else if(rand >= 20){	

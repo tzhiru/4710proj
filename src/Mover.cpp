@@ -35,7 +35,7 @@ void Mover::move(char axis, int dir){
 			}
 		}
 	}else if(axis == 'x' && dir){
-		// 3, 7, 11, 15
+		// new blocks: 3, 7, 11, 15
 		for(int i = 0; i < 16; i++){
 			if(i % 4 == 3){
 				field[i] = Block(coords[i], meshes, textures);
@@ -44,7 +44,7 @@ void Mover::move(char axis, int dir){
 			}
 		}
 	}else if(axis == 'x'){
-		// 0, 4, 8, 12
+		// new blocks: 0, 4, 8, 12
 		for(int i = 15; i >= 0; i--){
 			if(i % 4 == 0){
 				field[i] = Block(coords[i], meshes, textures);

@@ -588,7 +588,7 @@ public:
 			(abs(eye.x - mover.collisions[i].x) < 1.5f) &&
 			(abs(eye.y - mover.collisions[i].y) < 5.0f) &&
 			(abs(eye.z - mover.collisions[i].z) < 1.5f)){
-				printf("COLLISION W/ (%f, %f, %f)\n", mover.collisions[i].x, mover.collisions[i].y, mover.collisions[i].z);
+				//printf("COLLISION W/ (%f, %f, %f)\n", mover.collisions[i].x, mover.collisions[i].y, mover.collisions[i].z);
 				curr_sky = (curr_sky == 3) ? 0 : curr_sky + 1;
 			}
 		}
@@ -611,8 +611,7 @@ public:
 		Projection->perspective(45.0f, aspect, 0.01f, 100.0f);
 		
 		// ground
-		//if(biome > THRESHOLD - 30){
-	    if(true){
+		if(biome > THRESHOLD - 30){
 			texProg->bind();
 			glUniformMatrix4fv(texProg->getUniform("P"), 1, GL_FALSE, value_ptr(Projection->topMatrix()));
 			setView(texProg, false);
