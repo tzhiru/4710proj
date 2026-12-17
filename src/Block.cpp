@@ -80,8 +80,8 @@ void Block::drawTex(
 						last_turbine = tree_pos;
 						count++;
 					}
-					else if(rand >= 95){
-						drawTree(Model, prog, tree_pos, meshes[TRUNK_MESH], meshes[LEAF_MESH], textures[TRUNK_TEX], textures[TURBINE_TEX], false);
+					else if(randInt(0, 400) == 0){
+						drawSunflower(Model, prog, tree_pos, meshes[SUNF_MESH], meshes[SUNF_MESH +1], textures[ROCK_TEX], textures[TURBINE_TEX]);
 						if(first){
 							coll.push_back(local_pos);
 							//printf("block add: %f, %f\n", local_pos.x, local_pos.z);

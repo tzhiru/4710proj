@@ -12,6 +12,16 @@
 
 #define PI 3.14159265358979323846
 
+void drawSunflower(
+	std::shared_ptr<MatrixStack> Model, 
+	std::shared_ptr<Program> prog, 
+	glm::vec3 pos,
+	Mesh stem,
+	Mesh petal,
+	std::shared_ptr<Texture> stem_tex,
+	std::shared_ptr<Texture> petal_tex
+	);
+
 void drawRock(
 	std::shared_ptr<MatrixStack> Model, 
 	std::shared_ptr<Program> prog, 
