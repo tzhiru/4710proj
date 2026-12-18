@@ -1,0 +1,188 @@
+<html>
+<head>
+<title>CSC 4710 Final Project</title>
+</head>
+<body>
+
+<h1>Procedurally Generated City + Infinite Forest</h1>
+<h2>CSC 4710 Final Project Fall '26</h2>
+<p>Anthony Tung-Nachtrab</p>
+
+<img
+  src="optimized.gif"
+  alt="GIF of wind turbines spinning in a forest"
+  style="width: 45%; height: auto"
+/>
+
+<div class="section">
+        <h2>Project Description</h2>
+		<p>For this project, I was interested in creating a simple way to do procedural generation
+		and an infinitely large space. I also didn't want it to all be the same scene, so I created
+		both a city area and a forest biome.
+		</p>
+        <p>
+		This project uses simple procedural generation to create a city surrounded by
+		an infinite forest. 12 chunks are generated in a 4x4 grid at a time. The camera 
+		is locked within the 4 chunks around the origin, while the chunks move and
+		are replaced to give the illusion that the camera can move infinitely in any
+		direction.
+        </p>
+		<p>
+		When the camera reaches a set distance on the x or z axis, its
+		x or z position is set back to 0, while the chunks shift accordingly.
+		The chunks are generated based off of the distance the camera (would be)
+		travelling from the origin (incremented when the camera reaches the threshold).
+		</p>
+		<p>
+		The city scene is generated when the distance value is lower than a set threshold.
+		As the value increases, the buildings in the new generated city chunks become
+		smaller and less densely populated, and the building textures change accordingly.
+		When the value passes that threshold, the city ends and a forest begins.
+		The trees start out sparse, but spawn more and denser the more distance is travelled.
+		</p>
+		<p>
+		All the chunks and their scenes are randomly seeded, so the program will look different every time it is
+		run.
+		</p>
+</div>
+
+<div class="section">
+        <h2>Images</h2>
+		<img
+		  src="tallcity.png"
+		  alt="Tall skyscrapers"
+		  style="width: 45%; height: auto"
+		/>
+		<img
+		  src="tallcity2.png"
+		  alt="Tall skyscrapers"
+		  style="width: 45%; height: auto"
+		/>
+		<img
+		  src="lowcity.png"
+		  alt="Smaller city buildings"
+		  style="width: 45%; height: auto"
+		/>
+		<img
+		  src="lowcity2.png"
+		  alt="Smaller city buildings with trees along the road"
+		  style="width: 45%; height: auto"
+		/>
+		<img
+		  src="lowcity3.png"
+		  alt="Smaller city buildings with trees along the road"
+		  style="width: 45%; height: auto"
+		/>
+		<img
+		  src="lighttrees.png"
+		  alt="Trees"
+		  style="width: 45%; height: auto"
+		/>
+		<img
+		  src="sunflower.png"
+		  alt="A sunflower in a dense forest"
+		  style="width: 45%; height: auto"
+		/>
+		<img
+		  src="turbines.png"
+		  alt="Wind turbines in a forest"
+		  style="width: 45%; height: auto"
+		/>
+		<img
+		  src="trees.png"
+		  alt="Trees"
+		  style="width: 45%; height: auto"
+		/>
+		<img
+		  src="trees2.png"
+		  alt="Trees"
+		  style="width: 45%; height: auto"
+		/>
+	    <img
+		  src="tubines2.png"
+		  alt="Wind turbines in a forest"
+		  style="width: 45%; height: auto"
+		/>
+		<img
+		  src="densetrees.png"
+		  alt="Trees"
+		  style="width: 45%; height: auto"
+		/>
+</div>
+
+<div class="section">
+        <h2>Details</h2>
+		<p>
+		The wind turbines have a medium-low chance to spawn in forested chunks. They spawn in groups and are hierarchically animated.
+		</p>
+		<p>
+		The sunflowers have a low chance to spawn in forested chunks. If the program detects that the camera has collides with a sunflower, 
+		the skybox will change textures, making it seem like the weather is changing. The skybox cycles between 4 set weather conditions
+		(foggy, overcast, lightly cloudy, and sunset).
+		</p>
+		<p>
+		While I had limited time to work on this project, I would have liked to have added more variance in terms of objects that could spawn
+		and more detail in how the scenes look, such as different types of trees and plants, mountains/valleys, and improvements on the 
+		ways buildings are arranged when generated.
+		</p>
+</div>
+
+<div class="section">
+        <h2>Compile + Run</h2>
+        <ul class="controls-list">
+          <li><strong>mkdir build</strong></li>
+		  <li><strong>cd build</strong></li>
+		  <li><strong>cmake ..</strong></li>
+		  <li><strong>cmake --build .</strong></li>
+		  <li><strong>./debug/P3Base.exe</strong></li>
+        </ul>
+</div>
+
+<div class="section">
+        <h2>Controls</h2>
+        <ul class="controls-list">
+          <li><strong>WASD:</strong> Camera movement</li>
+          <li><strong>R:</strong> Toggle flight (whether or not camera is grounded)</li>
+          <li><strong>P:</strong> Increase camera movement speed (cycles between 4 speeds)</li>
+          <li><strong>Hold Z:</strong> Show wireframes</li>
+          <li><strong>Move mouse:</strong> Move viewing direction</li>
+          <li><strong>ESC:</strong> Close program</li>
+        </ul>
+</div>
+
+<div class="section">
+        <h2>Features List</h2>
+        <ul class="controls-list">
+		  <li>Blinn Phong lighting/shading</li>
+          <li>Collision detection</li>
+		  <li>Skybox</li>
+		  <li>Procedural generation</li>
+		  <li>Hierarchical animation</li>
+		  <li>Textured meshes</li>
+        </ul>
+</div>
+
+<div class="section">
+        <h2>Tech</h2>
+        <ul class="controls-list">
+		  <li>CMake</li>
+          <li>OpenGL</li>
+		  <li>GLSL</li>
+		  <li>GLM</li>
+		  <li>GLFW</li>
+		  <li>GLAD</li>
+		  <li>TinyObjLoader</li>
+		  <li><a href="https://github.com/corporateshark/poisson-disk-generator">Poisson Disk Generator</a> by corporateshark: used for the generation and positioning of buildings</li>
+        </ul>
+</div>
+
+<div class="section">
+        <h2>References + Resources</h2>
+        <ul class="controls-list">
+          <li><a href="https://learnopengl.com/">Learn OpenGL</a></li>
+		  <li><a href="https://graphicscompendium.com">Graphics Compendium</a></li>
+		  <li><a href="https://ambientcg.com/">ambientCG</a>: fantastic source for free assets and textures</li>
+        </ul>
+</div>
+
+<a href="https://github.com/tzhiru/4710proj">Project source code on Github</a>
