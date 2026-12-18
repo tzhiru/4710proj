@@ -1,4 +1,4 @@
-## Procedurally Generated City + Infinite Forest - CSC 4710 Final Project Fall '26
+## Procedurally Generated City + Infinite Forest // CSC 4710 Final Project
 
 ![GIF of wind turbines in a forest spinning.](/website/optimized.gif)
 
@@ -13,6 +13,69 @@ The city scene is generated when the distance value is lower than a set threshol
 
 All the chunks and their scenes are randomly seeded, so the program will look different every time it is run. 
 
+<div class="section">
+        <h3>Images</h3>
+		<img
+		  src="/website/tallcity.png"
+		  alt="Tall skyscrapers"
+		  style="width: 45%; height: auto"
+		/>
+		<img
+		  src="/website/tallcity2.png"
+		  alt="Tall skyscrapers"
+		  style="width: 45%; height: auto"
+		/>
+		<img
+		  src="/website/lowcity.png"
+		  alt="Smaller city buildings"
+		  style="width: 45%; height: auto"
+		/>
+		<img
+		  src="/website/lowcity2.png"
+		  alt="Smaller city buildings with trees along the road"
+		  style="width: 45%; height: auto"
+		/>
+		<img
+		  src="/website/lowcity3.png"
+		  alt="Smaller city buildings with trees along the road"
+		  style="width: 45%; height: auto"
+		/>
+		<img
+		  src="/website/lighttrees.png"
+		  alt="Trees"
+		  style="width: 45%; height: auto"
+		/>
+		<img
+		  src="/website/sunflower.png"
+		  alt="A sunflower in a dense forest"
+		  style="width: 45%; height: auto"
+		/>
+		<img
+		  src="/website/turbines.png"
+		  alt="Wind turbines in a forest"
+		  style="width: 45%; height: auto"
+		/>
+		<img
+		  src="/website/trees.png"
+		  alt="Trees"
+		  style="width: 45%; height: auto"
+		/>
+		<img
+		  src="/website/trees2.png"
+		  alt="Trees"
+		  style="width: 45%; height: auto"
+		/>
+	    <img
+		  src="/website/tubines2.png"
+		  alt="Wind turbines in a forest"
+		  style="width: 45%; height: auto"
+		/>
+		<img
+		  src="/website/densetrees.png"
+		  alt="Trees"
+		  style="width: 45%; height: auto"
+		/>
+</div>
 
 ### Details
 The wind turbines have a medium-low chance to spawn in forested chunks. They spawn in groups and are hierarchically animated.
