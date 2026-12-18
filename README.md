@@ -18,62 +18,62 @@ All the chunks and their scenes are randomly seeded, so the program will look di
 		<img
 		  src="/website/tallcity.png"
 		  alt="Tall skyscrapers"
-		  style="width: 45%; height: auto"
+		  style="width: 50%; height: auto"
 		/>
 		<img
 		  src="/website/tallcity2.png"
 		  alt="Tall skyscrapers"
-		  style="width: 45%; height: auto"
+		  style="width: 50%; height: auto"
 		/>
 		<img
 		  src="/website/lowcity.png"
 		  alt="Smaller city buildings"
-		  style="width: 45%; height: auto"
+		  style="width: 50%; height: auto"
 		/>
 		<img
 		  src="/website/lowcity2.png"
 		  alt="Smaller city buildings with trees along the road"
-		  style="width: 45%; height: auto"
+		  style="width: 50%; height: auto"
 		/>
 		<img
 		  src="/website/lowcity3.png"
 		  alt="Smaller city buildings with trees along the road"
-		  style="width: 45%; height: auto"
+		  style="width: 50%; height: auto"
 		/>
 		<img
 		  src="/website/lighttrees.png"
 		  alt="Trees"
-		  style="width: 45%; height: auto"
+		  style="width: 50%; height: auto"
 		/>
 		<img
 		  src="/website/sunflower.png"
 		  alt="A sunflower in a dense forest"
-		  style="width: 45%; height: auto"
+		  style="width: 50%; height: auto"
 		/>
 		<img
 		  src="/website/turbines.png"
 		  alt="Wind turbines in a forest"
-		  style="width: 45%; height: auto"
+		  style="width: 50%; height: auto"
 		/>
 		<img
 		  src="/website/trees.png"
 		  alt="Trees"
-		  style="width: 45%; height: auto"
+		  style="width: 50%; height: auto"
 		/>
 		<img
 		  src="/website/trees2.png"
 		  alt="Trees"
-		  style="width: 45%; height: auto"
+		  style="width: 50%; height: auto"
 		/>
 	    <img
 		  src="/website/tubines2.png"
 		  alt="Wind turbines in a forest"
-		  style="width: 45%; height: auto"
+		  style="width: 50%; height: auto"
 		/>
 		<img
 		  src="/website/densetrees.png"
 		  alt="Trees"
-		  style="width: 45%; height: auto"
+		  style="width: 50%; height: auto"
 		/>
 </div>
 
