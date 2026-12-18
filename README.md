@@ -92,12 +92,12 @@ While I had limited time to work on this project, I would have liked to have add
     ./debug/P3Base.exe
 
 ### Controls
-**WASD:** Camera movement  
-**R:** Toggle flight (whether or not camera is grounded)  
-**P:** Increase camera movement speed (cycles between 4 speeds)  
-**Hold Z:** Show wireframes  
-**Move mouse:** Move viewing direction  
-**ESC:** Close program  
+- **WASD:** Camera movement  
+- **R:** Toggle flight (whether or not camera is grounded)  
+- **P:** Increase camera movement speed (cycles between 4 speeds)  
+- **Hold Z:** Show wireframes  
+- **Move mouse:** Move viewing direction  
+- **ESC:** Close program  
 
 ### Features List
 - Blinn Phong lighting/shading
